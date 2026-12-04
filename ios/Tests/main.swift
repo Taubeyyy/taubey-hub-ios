@@ -334,6 +334,9 @@ let wdQuiet = WatchdogState(json("{\"pauseUntil\":0,\"seenAgo\":900,\"version\":
 check(wdQuiet.mood(now: wdNow) == .quiet && !wdQuiet.needsInstall, "watchdog quiet")
 check(WatchdogState(json("{\"ok\":true,\"seenAgo\":null,\"latest\":7}")).mood(now: wdNow) == .unknown, "never seen")
 check(WatchdogState(Demo.answer("/api/watchdog/state")).listening, "demo watchdog listens")
+let wdOff = WatchdogState(json("{\"seenAgo\":5,\"version\":10,\"latest\":10,\"off\":{\"Taubeyhelper\":1795376600,\"Old\":1795300000}}"))
+check(wdOff.offUntil("Taubeyhelper", now: wdNow) != nil && wdOff.offUntil("Schlimakawak", now: wdNow) == nil, "one account off")
+check(wdOff.offUntil("Old", now: wdNow) == nil && wdOff.offUntil("Taubeyhelper", now: Date(timeIntervalSince1970: 1_795_376_601)) == nil, "an account comes back by itself")
 
 print("\(passed) passed, \(failures) failed")
 if failures > 0 { exit(1) }

@@ -157,8 +157,51 @@ struct WatchdogCard: View {
                 }
                 Spacer(minLength: 0)
             }
+            if !accounts.isEmpty {
+                Rectangle().fill(Theme.line).frame(height: 1)
+                ForEach(accounts, id: \.self) { account in accountRow(account, now: now) }
+            }
         }
         .padding(.vertical, 4)
+    }
+
+    /// the accounts the watchdog looks after: every Fish instance that reports
+    private var accounts: [String] {
+        Array(Set((store.overview?.agents ?? []).filter { $0.game.lowercased().contains("fish") }.map { $0.account }))
+            .sorted { $0.lowercased() < $1.lowercased() }
+    }
+
+    /// One account: looked after, or off while Edwin plays it on his phone.
+    private func accountRow(_ account: String, now: Date) -> some View {
+        let until: Date? = state.offUntil(account, now: now)
+        return HStack(spacing: 10) {
+            Avatar(name: account, size: 30, online: until == nil)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(account).font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.text)
+                Text(until.map { "aus bis \(WatchdogState.clock($0)) – du spielst ihn" } ?? "wird bewacht")
+                    .font(.system(size: 12)).foregroundColor(until == nil ? Theme.muted : Theme.warn)
+            }
+            Spacer(minLength: 6)
+            if until != nil {
+                Button {
+                    Task { await store.setWatchdogOff(account: account, minutes: 0) }
+                } label: {
+                    pill("Wieder an", icon: "play.fill", tint: Theme.good)
+                }
+                .buttonStyle(.borderless)
+            } else {
+                Menu {
+                    ForEach(WatchdogState.choices.indices, id: \.self) { i in
+                        let title: String = WatchdogState.choices[i].0
+                        let minutes: Int = WatchdogState.choices[i].1
+                        Button(title) { Task { await store.setWatchdogOff(account: account, minutes: minutes) } }
+                    }
+                } label: {
+                    pill("Selbst spielen", icon: "iphone", tint: Theme.accent)
+                }
+                .accessibilityIdentifier("watchdogOff-\(account)")
+            }
+        }
     }
 
     /// 30 min … 8 h; extending adds to what is left (12 h at most, the server's cap)

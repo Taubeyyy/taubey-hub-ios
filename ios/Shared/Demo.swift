@@ -26,6 +26,9 @@ enum Demo {
                 + "{\"game\":\"Fish an Anime RNG\",\"name\":\"Ronavia\",\"rarity\":\"Omniscient\"},"
                 + "{\"game\":\"Fish an Anime RNG\",\"name\":\"Kafka\",\"rarity\":\"Ancient\"}]}")
         }
+        if p.hasPrefix("/api/watchdog/off") {
+            return json("{\"ok\":true,\"pauseUntil\":0,\"seenAgo\":12,\"version\":10,\"latest\":10,\"off\":{\"Taubeyyyy\":\(Int(now) + 3600)}}")
+        }
         if p.hasPrefix("/api/watchdog/pause") {
             return json("{\"ok\":true,\"pauseUntil\":\(Int(now) + 3600),\"pauseLeft\":3600,\"seenAgo\":12,\"version\":7,\"latest\":7}")
         }

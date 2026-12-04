@@ -196,6 +196,11 @@ final class HubAPI {
         WatchdogState(try await get("/api/watchdog/state"))
     }
 
+    /// One account off for `minutes` (0 = on again) - to play it on the phone.
+    func setWatchdogOff(account: String, minutes: Int) async throws -> WatchdogState {
+        WatchdogState(try await post("/api/watchdog/off", .object(["account": .string(account), "minutes": .number(Double(minutes))])))
+    }
+
     /// Pauses the watchdog for `minutes` (0 = go on now); answers the new state.
     func pauseWatchdog(minutes: Int) async throws -> WatchdogState {
         WatchdogState(try await post("/api/watchdog/pause", .object(["minutes": .number(Double(minutes))])))

@@ -14,6 +14,9 @@ struct WatchdogState: Equatable {
     var latest: Int
     /// what to run in Termux once when the phone's copy is too old to update itself
     var install: String
+    /// accounts switched off (Edwin plays them on his phone), until when -
+    /// the watchdog leaves those alone; each runs out by itself
+    var off: [String: Date]
 
     init(_ j: JSONValue) {
         let until = j["pauseUntil"].double ?? 0
@@ -22,6 +25,17 @@ struct WatchdogState: Equatable {
         version = j["version"].int ?? 0
         latest = j["latest"].int ?? 0
         install = j["install"].string ?? ""
+        var off: [String: Date] = [:]
+        for (account, value) in j["off"].object ?? [:] {
+            if let t = value.double, t > 0 { off[account] = Date(timeIntervalSince1970: t) }
+        }
+        self.off = off
+    }
+
+    /// until when one account is off, nil when the watchdog looks after it
+    func offUntil(_ account: String, now: Date = Date()) -> Date? {
+        guard let until = off[account], until > now else { return nil }
+        return until
     }
 
     func paused(now: Date = Date()) -> Bool {

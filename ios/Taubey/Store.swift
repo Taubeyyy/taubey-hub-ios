@@ -185,6 +185,23 @@ final class HubStore: ObservableObject {
     }
 
     /// Pause for `minutes` (0 = go on now). The phone picks it up within half a minute.
+    /// One account off for `minutes` (0 = on again): the watchdog leaves it
+    /// alone while Edwin plays it on his phone.
+    func setWatchdogOff(account: String, minutes: Int) async {
+        guard let w = await call({ try await api.setWatchdogOff(account: account, minutes: minutes) }) else {
+            Haptics.failure()
+            return
+        }
+        watchdog = w
+        watchdogAt = Date()
+        Haptics.success()
+        if minutes == 0 {
+            say("\(account) ist wieder an – der Watchdog holt ihn gleich zurück ins Spiel")
+        } else {
+            say("\(account) ist aus bis \(WatchdogState.clock(w.offUntil(account) ?? Date())) – du kannst ihn spielen")
+        }
+    }
+
     func pauseWatchdog(minutes: Int) async {
         guard let w = await call({ try await api.pauseWatchdog(minutes: minutes) }) else {
             Haptics.failure()
