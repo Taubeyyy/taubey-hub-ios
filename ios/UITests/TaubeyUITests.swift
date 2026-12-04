@@ -75,6 +75,18 @@ final class TaubeyUITests: XCTestCase {
                 shot("05b-watchdog-pausiert")
             }
         }
+        // one account off, to play it on the phone
+        let selfPlay = app.buttons["watchdogOff-Taubeyyyy"].firstMatch
+        if selfPlay.waitForExistence(timeout: 3) {
+            selfPlay.tap()
+            sleep(1)
+            let hourOff = app.buttons["1 Stunde"].firstMatch
+            if hourOff.waitForExistence(timeout: 3) {
+                hourOff.tap()
+                sleep(2)
+                shot("05c-watchdog-account-aus")
+            }
+        }
         let main = app.staticTexts["Taubeyyyy"].firstMatch
         if main.waitForExistence(timeout: 3) {
             main.tap()
