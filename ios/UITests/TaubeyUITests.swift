@@ -87,7 +87,8 @@ final class TaubeyUITests: XCTestCase {
                 shot("05c-watchdog-account-aus")
             }
         }
-        let main = app.staticTexts["Taubeyyyy"].firstMatch
+        // the instance row, not the account's line in the watchdog card
+        let main = app.buttons["agentRow-Taubeyyyy"].firstMatch
         if main.waitForExistence(timeout: 3) {
             main.tap()
             sleep(2)

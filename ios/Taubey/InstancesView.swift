@@ -57,6 +57,7 @@ struct InstancesView: View {
                         .rowSurface()
                         ForEach(agents.filter { $0.game == game }.sorted(by: order)) { agent in
                             NavigationLink(value: agent) { AgentRow(agent: agent) }
+                                .accessibilityIdentifier("agentRow-\(agent.account)")
                                 .rowSurface()
                                 .swipeActions(edge: .trailing) {
                                     Button { Task { await store.command("hop", agents: [agent.id]) } } label: {
