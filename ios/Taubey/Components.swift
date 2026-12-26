@@ -179,8 +179,8 @@ struct MutationChip: View {
     }
 }
 
-/// The game's own picture of cash, gems or food, read in the game by the
-/// script. Until it is on the server the symbol shows, or nothing at all.
+/// The game's own picture of cash, gems, food and so on, read in the game by
+/// the script. Until it is on the server the symbol shows, or nothing at all.
 struct GameIcon: View {
     let name: String
     var size: CGFloat = 14
@@ -192,6 +192,8 @@ struct GameIcon: View {
         if l.hasPrefix("cash") { return "Cash" }
         if l.hasPrefix("gems") { return "Gems" }
         if l.hasPrefix("futter") { return "Food" }
+        if l.hasPrefix("rebirth") { return "Rebirth" }
+        if l.hasPrefix("fänge") { return "Fishing" }
         return nil
     }
 
