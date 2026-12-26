@@ -138,7 +138,7 @@ struct ShopView: View {
             asking = Purchase(shop: shop, offer: offer, currency: currency, cost: cost)
         } label: {
             PillLabel(title: "\(Format.number(cost)) \(currency)", icon: currency == "Gems" ? "diamond.fill" : "banknote.fill",
-                      tint: enough ? (currency == "Gems" ? Theme.accent2 : Theme.good) : Theme.faint)
+                      tint: enough ? (currency == "Gems" ? Theme.accent2 : Theme.good) : Theme.faint, game: currency)
         }
         .buttonStyle(PressStyle(scale: 0.95))
         .disabled(!enough || buying || !agent.online)

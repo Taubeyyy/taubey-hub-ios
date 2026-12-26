@@ -179,6 +179,34 @@ struct MutationChip: View {
     }
 }
 
+/// The game's own picture of cash, gems or food, read in the game by the
+/// script. Until it is on the server the symbol shows, or nothing at all.
+struct GameIcon: View {
+    let name: String
+    var size: CGFloat = 14
+    var symbol: String? = nil
+
+    /// "Gems / Min" -> "Gems"; nil when the label is about something else.
+    static func name(for label: String) -> String? {
+        let l = label.lowercased()
+        if l.hasPrefix("cash") { return "Cash" }
+        if l.hasPrefix("gems") { return "Gems" }
+        if l.hasPrefix("futter") { return "Food" }
+        return nil
+    }
+
+    var body: some View {
+        AsyncImage(url: HubAPI.itemURL(name: name)) { phase in
+            if let image = phase.image {
+                image.resizable().scaledToFit().frame(width: size, height: size)
+            } else if let symbol = symbol {
+                Image(systemName: symbol).font(.system(size: size * 0.75, weight: .bold))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// Small figures side by side with hairlines between - the row under a big
 /// number on the overview and on an instance.
 struct FigureRow: View {
@@ -189,8 +217,12 @@ struct FigureRow: View {
             ForEach(items.indices, id: \.self) { i in
                 if i > 0 { Rectangle().fill(Theme.line2).frame(width: 1, height: 30).padding(.horizontal, 12) }
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(items[i].0.uppercased()).font(.system(size: 9.5, weight: .bold)).kerning(0.8).foregroundColor(Theme.faint)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                    HStack(spacing: 4) {
+                        if let game = GameIcon.name(for: items[i].0) { GameIcon(name: game, size: 13) }
+                        Text(items[i].0.uppercased()).font(.system(size: 9.5, weight: .bold)).kerning(0.8).foregroundColor(Theme.faint)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .frame(height: 13)
                     Text(items[i].1).font(.system(size: 19, weight: .heavy, design: .rounded)).foregroundColor(Theme.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .contentTransition(.numericText())

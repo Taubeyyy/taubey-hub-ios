@@ -373,7 +373,11 @@ struct Tile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
-                if let icon = icon { Image(systemName: icon).font(.system(size: 11, weight: .bold)) }
+                if let game = GameIcon.name(for: caption) {
+                    GameIcon(name: game, size: 15, symbol: icon)
+                } else if let icon = icon {
+                    Image(systemName: icon).font(.system(size: 11, weight: .bold))
+                }
                 Text(caption.uppercased()).font(.system(size: 10.5, weight: .bold)).kerning(1)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }

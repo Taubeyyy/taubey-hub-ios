@@ -484,7 +484,10 @@ struct InstanceDetailView: View {
                         .font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundColor(Theme.text)
                 }
             }
-            Text("CASH PRO SEKUNDE").font(.system(size: 10.5, weight: .bold)).kerning(1).foregroundColor(Theme.faint)
+            HStack(spacing: 6) {
+                GameIcon(name: "Cash", size: 15)
+                Text("CASH PRO SEKUNDE").font(.system(size: 10.5, weight: .bold)).kerning(1).foregroundColor(Theme.faint)
+            }
                 .padding(.top, 20)
             Text(Format.number(agent.metric("cashPerSec")))
                 .font(.system(size: 42, weight: .heavy, design: .rounded))

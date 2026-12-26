@@ -55,10 +55,16 @@ struct PillLabel: View {
     let title: String
     let icon: String
     let tint: Color
+    /// "Cash" or "Gems": the game's own picture instead of the symbol
+    var game: String? = nil
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: icon).font(.system(size: 11, weight: .bold))
+            if let game = game {
+                GameIcon(name: game, size: 15, symbol: icon)
+            } else {
+                Image(systemName: icon).font(.system(size: 11, weight: .bold))
+            }
             Text(title).lineLimit(1)
         }
         .font(.system(size: 13, weight: .semibold))
@@ -119,6 +125,7 @@ struct AccountCard: View {
             Text(agent.account).font(.system(size: 17, weight: .bold)).foregroundColor(Theme.text)
                 .lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 6)
+            GameIcon(name: "Cash", size: 16)
             Text(Format.number(agent.metric("cashPerSec")) + "/s")
                 .font(.system(size: 14.5, weight: .bold, design: .rounded)).foregroundColor(agent.online ? Theme.good : Theme.faint)
                 .lineLimit(1)
