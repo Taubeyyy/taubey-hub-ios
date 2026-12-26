@@ -94,7 +94,7 @@ struct LoginView: View {
         HStack(alignment: .top, spacing: 10) {
             Text("\(n)")
                 .font(.system(size: 13, weight: .bold))
-                .foregroundColor(Theme.accent)
+                .foregroundColor(Theme.accent2)
                 .frame(width: 22, height: 22)
                 .background(Theme.accentSoft)
                 .clipShape(Circle())

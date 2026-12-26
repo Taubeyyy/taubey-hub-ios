@@ -82,6 +82,8 @@ struct Agent: Identifiable, Hashable {
             guard let v = metrics[key] else { continue }
             if key == "script", let s = v.string {
                 out.append((label, s))
+            } else if key.hasSuffix("Mb"), let n = v.double {
+                out.append((label, String(Int(n))))
             } else if let n = v.double {
                 out.append((label, key == "runtime" ? Format.duration(n) : Format.number(n)))
             } else if let s = v.string, !s.isEmpty {

@@ -43,7 +43,7 @@ struct CharacterSheet: View {
                             Text(item.name).font(.system(size: 22, weight: .bold)).foregroundColor(Theme.text)
                             HStack(spacing: 7) {
                                 RarityText(name: item.rarity, size: 14)
-                                if !item.mutation.isEmpty { Chip(text: item.mutation, tint: Theme.accent) }
+                                if !item.mutation.isEmpty { Chip(text: item.mutation, tint: Theme.accent2) }
                             }
                         }
                         FigureRow(items: [

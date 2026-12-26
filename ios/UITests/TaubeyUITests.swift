@@ -96,6 +96,24 @@ final class TaubeyUITests: XCTestCase {
             app.swipeUp()
             sleep(1)
             shot("07-instanz-unten")
+            // the shop, and the question before a purchase
+            let shop = app.buttons["openShop"].firstMatch
+            if shop.waitForExistence(timeout: 3) {
+                shop.tap()
+                sleep(2)
+                shot("06b-shop")
+                let price = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Gems' AND label CONTAINS '150'")).firstMatch
+                if price.waitForExistence(timeout: 3) {
+                    price.tap()
+                    sleep(1)
+                    shot("06c-shop-frage")
+                    let no = app.buttons["Abbrechen"].firstMatch
+                    if no.waitForExistence(timeout: 2) { no.tap() } else { app.tap() }
+                    sleep(1)
+                }
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+                sleep(1)
+            }
             // the remote control: stands, a stand's sheet, jobs, items
             let plot = app.buttons["plotLink"].firstMatch
             if plot.waitForExistence(timeout: 3) {
@@ -116,6 +134,12 @@ final class TaubeyUITests: XCTestCase {
                     let done = app.buttons["Fertig"].firstMatch
                     if done.waitForExistence(timeout: 3) { done.tap() }
                     sleep(1)
+                }
+                let pairs = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Pairs'")).firstMatch
+                if pairs.waitForExistence(timeout: 3) {
+                    pairs.tap()
+                    sleep(1)
+                    shot("07f-plot-pairs")
                 }
                 let jobs = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Jobs'")).firstMatch
                 if jobs.waitForExistence(timeout: 3) {

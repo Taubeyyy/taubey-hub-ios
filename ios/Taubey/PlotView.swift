@@ -22,7 +22,7 @@ struct PlotView: View {
         store.agentsByName.filter { $0.game == start.game }.map { $0.account }
     }
 
-    enum Page: Hashable { case stands, jobs }
+    enum Page: Hashable { case stands, jobs, pairs }
 
     @State private var page: Page = .stands
     @State private var report: PlotReport?
@@ -40,10 +40,12 @@ struct PlotView: View {
                 ActivityStrip(agent: agent).padding(14).cardSurface()
                 if let r = report {
                     summary(r).appear(0)
-                    SegPicker(selection: $page, options: [(.stands, "Stände · \(r.stands.count)"), (.jobs, "Jobs · \(r.jobs.count)")])
+                    SegPicker(selection: $page, options: [(.stands, "Stände · \(r.stands.count)"), (.jobs, "Jobs · \(r.jobs.count)"),
+                                                          (.pairs, "Pairs · \(r.pairs(.active).count)")])
                     switch page {
                     case .stands: stands(r).appear(1)
                     case .jobs: jobs(r).appear(1)
+                    case .pairs: PairsPage(report: r, game: agent.game) { cmd, args in await send(cmd, args, patience: 90) }.appear(1)
                     }
                 } else if loaded {
                     EmptyHint(icon: "square.grid.3x3", title: "Noch kein Bericht",
@@ -158,8 +160,8 @@ struct PlotView: View {
     }
 
     /// One command; the store shows what it came to, then the plot is read again.
-    private func send(_ cmd: String, _ args: [String: JSONValue]) async {
-        await store.run(cmd, args: args, agent: agent.id)
+    private func send(_ cmd: String, _ args: [String: JSONValue], patience: Int = 15) async {
+        _ = await store.run(cmd, args: args, agent: agent.id, patience: patience)
         await reload()
     }
 }
@@ -397,9 +399,16 @@ private struct SparePicker: View {
     let close: () -> Void
     let pick: (SpareChar) -> Void
     @State private var byPotential = false
+    @State private var search = ""
 
     private func jobValue(_ c: SpareChar) -> Double {
         Double(ladder.firstIndex(of: c.rarity) ?? -1) * 1000 + (boosts[c.mutation] ?? 1)
+    }
+
+    private var shown: [SpareChar] {
+        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
+        if q.isEmpty { return sorted }
+        return sorted.filter { c in [c.name, c.mutation, c.rarity].contains { $0.lowercased().contains(q) } }
     }
 
     private var sorted: [SpareChar] {
@@ -422,7 +431,8 @@ private struct SparePicker: View {
             }
             Section {
                 if spare.isEmpty { Text("Keine freien Charaktere gemeldet.").foregroundColor(Theme.muted) }
-                ForEach(sorted) { char in
+                if !spare.isEmpty && shown.isEmpty { Text("Nichts passt zu „\(search)“.").foregroundColor(Theme.muted) }
+                ForEach(shown) { char in
                     Button { pick(char) } label: {
                         HStack(spacing: 10) {
                             Portrait(name: char.name, game: game, rarity: char.rarity, size: 40, radius: 11)
@@ -451,6 +461,7 @@ private struct SparePicker: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .screenBackground()
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Charakter oder Mutation")
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { close() } } }

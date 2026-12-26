@@ -302,6 +302,7 @@ if let busy = demoOverview.agents.first(where: { $0.account == "Taubeyyyy" }), l
     check(busy.sacrifice?.ready == false && busy.sacrifice?.text == "noch 57 Rebirths", "way to the sacrifice got \(busy.sacrifice?.text ?? "nil")")
     check(alt.sacrifice?.ready == true && alt.sacrifice?.fraction == 1, "ready at 250")
     check(!busy.memoryHigh && alt.memoryHigh, "memory warning")
+    check(busy.extraLines.contains { $0.0 == "Speicher vom Spiel (MB)" && $0.1 == "2299" }, "memory in whole MB")
     check(busy.extraLines.contains { $0.0 == "Script-Version" && $0.1 == "4.0" }, "script version stays text")
 }
 check(SacrificeProgress(rebirths: 249).text == "noch 1 Rebirth", "one rebirth left")
@@ -311,6 +312,11 @@ check(!AlertSettings(json("{\"alerts\":{\"sacrifice\":false}}")).sacrifice && Al
 
 // MARK: plot (remote control)
 if let report = PlotReport(Demo.answer("/api/agent/1%7Calt/plot")) {
+    check(report.shops.first?.sorted.first?.id == "TripleHook" && report.shops.first?.sorted.last?.owned == true, "the gem store, owned last")
+    check(report.shops.first { $0.id == "boost" }?.sorted.first?.gems == 10000, "the boost shop, in stock first")
+    check(report.shops.last?.offers.isEmpty == true && report.shops.last?.restockAt == nil, "no visitor")
+    check(report.pairs(.active).count == 1 && report.pairs(.ready).first?.b == "Selene", "pairs, the best first")
+    check(report.pairs(.half).first?.missing == "Exodia" && report.pairs(.nobody).first?.missing == nil, "who a pair lacks")
     check(report.stands.count == 7 && report.occupied == 6, "stands read got \(report.stands.count)/\(report.occupied)")
     check(report.usable.count == 6 && report.free == 0 && report.lockedCount == 1, "free and locked stands")
     check(report.stands[0].held && !report.stands[0].pinned && report.stands[0].costTen == 460000000, "stand flags and prices")
