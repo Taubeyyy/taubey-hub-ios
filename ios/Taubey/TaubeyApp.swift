@@ -48,6 +48,7 @@ struct TaubeyApp: App {
             .environmentObject(store)
             .environmentObject(notifier)
             .preferredColorScheme(.dark)
+            .environment(\.locale, Locale(identifier: "de_DE"))
             .tint(Theme.accent2)
             .toggleStyle(CheckToggleStyle())
         }

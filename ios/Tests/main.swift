@@ -302,6 +302,7 @@ if let busy = demoOverview.agents.first(where: { $0.account == "Taubeyyyy" }), l
     check(busy.sacrifice?.ready == false && busy.sacrifice?.text == "noch 57 Rebirths", "way to the sacrifice got \(busy.sacrifice?.text ?? "nil")")
     check(alt.sacrifice?.ready == true && alt.sacrifice?.fraction == 1, "ready at 250")
     check(!busy.memoryHigh && alt.memoryHigh, "memory warning")
+    check(busy.extraLines.contains { $0.0 == "Speicher vom Spiel (MB)" && $0.1 == "2299" }, "memory in whole MB")
     check(busy.extraLines.contains { $0.0 == "Script-Version" && $0.1 == "4.0" }, "script version stays text")
 }
 check(SacrificeProgress(rebirths: 249).text == "noch 1 Rebirth", "one rebirth left")

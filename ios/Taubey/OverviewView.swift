@@ -26,10 +26,10 @@ struct OverviewView: View {
                     if let update = store.update { UpdateBanner(release: update) }
                     accountCards.appear(0)
                     if let o = store.shown {
-                        tiles(o).appear(0)
-                        if let next = o.nextRebirth { rebirth(next).appear(1) }
-                        chancesCard(o).appear(1)
-                        chart.appear(2)
+                        chart.appear(1)
+                        numbers(o).appear(2)
+                        if let next = o.nextRebirth { rebirth(next).appear(2) }
+                        chancesCard(o).appear(3)
                         rarities(o).appear(3)
                         events(o).appear(4)
                     } else {
@@ -89,36 +89,35 @@ struct OverviewView: View {
         if let p = await store.call({ try await store.api.history(metric: m, hours: h, account: a) }) { points = p }
     }
 
-    // MARK: the tiles - the dashboard's eight, in the same order
+    // MARK: the numbers - every total on one card
 
-    private func tiles(_ o: Overview) -> some View {
+    private func numbers(_ o: Overview) -> some View {
         let n = Format.number
-        // one account picked: the lines say whose it is, not "all accounts"
-        let one = store.account
-        let held = one.isEmpty ? "auf \(o.total) Instanz\(o.total == 1 ? "" : "en")" : "bei \(one)"
-        let whose = one.isEmpty ? "alle Accounts" : "bei \(one)"
-        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            OnlineTile(online: o.online, total: o.total)
-            Tile(caption: "Cash", value: n(o.cash), icon: "banknote",
-                 sub: o.cashEarned > 0 ? "\(n(o.cashEarned)) insgesamt" : held)
-            Tile(caption: "Cash / Sek", value: n(o.cashPerSec), icon: "bolt.fill",
-                 sub: "\(n(o.cashPerSec * 3600)) pro Stunde", subTint: Theme.good)
-            Tile(caption: "Gems", value: n(o.gems), icon: "diamond",
-                 sub: o.gemsEarned > 0 ? "\(n(o.gemsEarned)) insgesamt" : held)
-            Tile(caption: "Gems / Min", value: n(o.gemsPerMin), icon: "diamond.fill",
-                 sub: "\(n(o.gemsPerMin * 60)) pro Stunde", subTint: Theme.good)
-            Tile(caption: "Fänge", value: n(o.catches), icon: "fish",
-                 sub: "\(n(o.catchesPerMin * 60)) pro Stunde", subTint: Theme.good)
-            // the catch rate: catches a minute, and how many casts land one
-            Tile(caption: "Fang-Rate", value: n(o.catchesPerMin) + "/min", icon: "speedometer",
-                 sub: o.castsPerMin > 0 ? "\(Int(min(100, (o.catchesPerMin / o.castsPerMin * 100).rounded())))% der Würfe" : "Fänge pro Minute",
-                 subTint: o.castsPerMin > 0 ? Theme.good : nil)
-            Tile(caption: "Würfe", value: n(o.casts), icon: "scope",
-                 sub: o.castsPerMin > 0 ? "\(n(o.castsPerMin)) pro Minute" : "seit dem Start", subTint: o.castsPerMin > 0 ? Theme.good : nil)
-            Tile(caption: "Rebirths", value: n(o.rebirths), icon: "arrow.triangle.2.circlepath",
-                 sub: o.nextRebirth.map { $0.short <= 0 ? "nächster: jetzt bereit" : "nächster in \(Format.duration($0.eta))" } ?? whose)
-            Tile(caption: "Futter", value: n(o.food), icon: "leaf", sub: whose)
+        return Card(title: store.account.isEmpty ? "Alle zusammen" : store.account, icon: "sum",
+                    trailing: "\(o.online) von \(o.total) online") {
+            FigureRow(items: [("Cash / Sek", n(o.cashPerSec)), ("Gems / Min", n(o.gemsPerMin)), ("Fänge / Min", n(o.catchesPerMin))])
+            Rectangle().fill(Theme.line).frame(height: 1)
+            FigureRow(items: [("Cash", n(o.cash)), ("Gems", n(o.gems)), ("Futter", n(o.food))])
+            Rectangle().fill(Theme.line).frame(height: 1)
+            FigureRow(items: [("Fänge", n(o.catches)), ("Würfe", n(o.casts)), ("Rebirths", n(o.rebirths))])
+            VStack(spacing: 7) {
+                if o.cashEarned > 0 { line("Cash insgesamt verdient", n(o.cashEarned)) }
+                if o.gemsEarned > 0 { line("Gems insgesamt verdient", n(o.gemsEarned)) }
+                if o.castsPerMin > 0 {
+                    line("Würfe pro Minute", n(o.castsPerMin))
+                    line("Fang-Rate", "\(Int(min(100, (o.catchesPerMin / o.castsPerMin * 100).rounded()))) % der Würfe")
+                }
+            }
         }
+    }
+
+    private func line(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(label).foregroundColor(Theme.muted)
+            Spacer(minLength: 8)
+            Text(value).fontWeight(.semibold).foregroundColor(Theme.text)
+        }
+        .font(.system(size: 13))
     }
 
     // MARK: sections
@@ -188,11 +187,30 @@ struct OverviewView: View {
 
     /// Hours for a day or less, weekdays for the week.
     private var timeFormat: Date.FormatStyle {
-        hours > 24 ? .dateTime.weekday(.abbreviated) : .dateTime.hour()
+        let german = Locale(identifier: "de_DE")
+        return hours > 24 ? Date.FormatStyle(locale: german).weekday(.abbreviated) : Date.FormatStyle(locale: german).hour().minute()
+    }
+
+    /// The mean of the range: what an hour really brought, stops included.
+    private var average: Double {
+        points.isEmpty ? 0 : points.reduce(0) { $0 + $1.value } / Double(points.count)
+    }
+
+    /// The big number over the chart: the point under the finger, else the mean.
+    private var headline: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            Text(Format.number(picked?.value ?? average))
+                .font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundColor(Theme.text)
+                .contentTransition(.numericText())
+            Text(picked.map { "pro Stunde · \($0.date.formatted(timeFormat))" } ?? "im Schnitt pro Stunde")
+                .font(.system(size: 13)).foregroundColor(Theme.muted)
+            Spacer(minLength: 0)
+        }
+        .lineLimit(1)
     }
 
     private var chart: some View {
-        Card(title: "Farm-Leistung", icon: "chart.xyaxis.line") {
+        Card(title: "Farm-Leistung", icon: "chart.xyaxis.line", trailing: store.account.isEmpty ? "alle Accounts" : store.account) {
             SegPicker(selection: $metric, options: [("cash", "Cash"), ("gems", "Gems"), ("catches", "Fänge")])
 
             if points.isEmpty || points.allSatisfy({ $0.value == 0 }) {
@@ -200,6 +218,7 @@ struct OverviewView: View {
                     .font(.system(size: 14)).foregroundColor(Theme.muted)
                     .frame(maxWidth: .infinity, minHeight: 150)
             } else {
+                headline
                 Chart(points) { p in
                     AreaMark(x: .value("Zeit", p.date), y: .value("pro Stunde", p.value))
                         .foregroundStyle(LinearGradient(colors: [Theme.accent.opacity(0.45), Theme.accent.opacity(0.02)],
@@ -209,6 +228,11 @@ struct OverviewView: View {
                         .foregroundStyle(Theme.accent)
                         .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
                         .interpolationMethod(.monotone)
+                    if p.id == points.first?.id {
+                        RuleMark(y: .value("Schnitt", average))
+                            .foregroundStyle(Theme.accent2.opacity(0.55))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    }
                     if let picked = picked, picked.id == p.id {
                         RuleMark(x: .value("Zeit", picked.date))
                             .foregroundStyle(Theme.line2)
@@ -252,7 +276,7 @@ struct OverviewView: View {
                     }
                 }
                 .chartXAxis {
-                    AxisMarks(values: .automatic(desiredCount: 3)) { _ in
+                    AxisMarks(preset: .aligned, values: .automatic(desiredCount: 4)) { _ in
                         AxisValueLabel(format: timeFormat)
                             .foregroundStyle(Theme.faint)
                     }
@@ -260,17 +284,7 @@ struct OverviewView: View {
                 .frame(height: 170)
             }
 
-            HStack {
-                if let picked = picked {
-                    Text("\(Format.number(picked.value)) · \(picked.date.formatted(date: .omitted, time: .shortened))")
-                        .font(.system(size: 12.5, weight: .semibold)).foregroundColor(Theme.text)
-                } else {
-                    Text(store.account.isEmpty ? "pro Stunde, alle zusammen" : "pro Stunde")
-                        .font(.system(size: 12)).foregroundColor(Theme.faint)
-                }
-                Spacer()
-                SegPicker(selection: $hours, options: [(6, "6 h"), (24, "24 h"), (168, "7 T")]).frame(width: 170)
-            }
+            SegPicker(selection: $hours, options: [(6, "6 Stunden"), (24, "24 Stunden"), (168, "7 Tage")])
         }
     }
 
@@ -309,7 +323,7 @@ struct OverviewView: View {
                             Image(systemName: allRarities ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .bold))
                         }
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(Theme.accent)
+                        .foregroundColor(Theme.accent2)
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PressStyle())
@@ -335,7 +349,7 @@ struct OverviewView: View {
                         Image(systemName: "arrow.right").font(.system(size: 11, weight: .bold))
                     }
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(Theme.accent)
+                    .foregroundColor(Theme.accent2)
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PressStyle())

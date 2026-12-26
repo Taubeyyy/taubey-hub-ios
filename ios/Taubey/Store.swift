@@ -281,6 +281,17 @@ final class HubStore: ObservableObject {
     /// finish (pictures take a minute or two).
     @discardableResult
     func run(_ cmd: String, args: [String: JSONValue], agent: String, patience: Int = 15) async -> Bool {
+        let order = ([cmd, agent] + args.keys.sorted().map { "\($0)=\(args[$0]?.string ?? "")" }).joined(separator: "|")
+        // opening a box twice is meant; the same swap twice is a second tap
+        let once = cmd.hasPrefix("stand.") || cmd.hasPrefix("job.") || cmd.hasPrefix("pair.")
+        if once {
+            if underway.contains(order) {
+                say("Läuft schon – einen Moment noch")
+                return false
+            }
+            underway.insert(order)
+        }
+        defer { underway.remove(order) }
         guard let sent = await call({ try await api.gameCommand(cmd, args: args, agent: agent) }) else {
             say("Nicht gesendet – keine Verbindung zum Server")
             Haptics.failure()
@@ -339,6 +350,9 @@ final class HubStore: ObservableObject {
             : (wasOnline ? "Keine Antwort vom Script." : "Instanz kam in 5 min nicht wieder – Befehl verfallen."))
         return false
     }
+
+    /// Orders sent and not finished yet.
+    private var underway: Set<String> = []
 
     /// When a command last finished - views that show its effect reload then.
     @Published var lastCommandAt: Date?

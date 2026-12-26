@@ -43,7 +43,7 @@ struct InstancesView: View {
                             HStack(spacing: 12) {
                                 Image(systemName: "slider.horizontal.3")
                                     .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(Theme.accent)
+                                    .foregroundColor(Theme.accent2)
                                     .frame(width: 30, height: 30)
                                     .background(Theme.accentSoft)
                                     .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -146,7 +146,7 @@ struct WatchdogCard: View {
                     Menu {
                         choices(extend: true, now: now)
                     } label: {
-                        pill("Verlängern", icon: "plus", tint: Theme.accent)
+                        pill("Verlängern", icon: "plus", tint: Theme.accent2)
                     }
                 } else {
                     Menu {
@@ -198,7 +198,7 @@ struct WatchdogCard: View {
                         Button(title) { Task { await store.setWatchdogOff(account: account, minutes: minutes) } }
                     }
                 } label: {
-                    pill("Selbst spielen", icon: "iphone", tint: Theme.accent)
+                    pill("Selbst spielen", icon: "iphone", tint: Theme.accent2)
                 }
                 .accessibilityIdentifier("watchdogOff-\(account)")
             }
@@ -248,7 +248,7 @@ struct WatchdogCard: View {
                         .font(.system(size: 12, design: .monospaced)).foregroundColor(Theme.text)
                         .lineLimit(2)
                     Spacer(minLength: 0)
-                    Image(systemName: "doc.on.doc").font(.system(size: 13, weight: .semibold)).foregroundColor(Theme.accent)
+                    Image(systemName: "doc.on.doc").font(.system(size: 13, weight: .semibold)).foregroundColor(Theme.accent2)
                 }
                 .padding(10)
                 .background(Color.black.opacity(0.25))
@@ -299,7 +299,7 @@ struct AgentRow: View {
                             .background(Theme.warn.opacity(0.15)).clipShape(Capsule())
                     }
                     if agent.pending > 0 {
-                        Text("SENDET").font(.system(size: 9.5, weight: .bold)).foregroundColor(Theme.accent)
+                        Text("SENDET").font(.system(size: 9.5, weight: .bold)).foregroundColor(Theme.accent2)
                             .padding(.horizontal, 5).padding(.vertical, 2)
                             .background(Theme.accentSoft).clipShape(Capsule())
                     }
@@ -402,7 +402,7 @@ struct InstanceDetailView: View {
                         HStack(spacing: 12) {
                             Image(systemName: "person.3.fill")
                                 .font(.system(size: 13, weight: .semibold))
-                                .foregroundColor(Theme.accent)
+                                .foregroundColor(Theme.accent2)
                                 .frame(width: 30, height: 30)
                                 .background(Theme.accentSoft)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -499,10 +499,10 @@ struct InstanceDetailView: View {
                    tint: agent.paused ? Theme.good : Theme.warn) {
                 await store.setPaused(!agent.paused, agent: agent)
             }
-            action("Rejoin", icon: "arrow.clockwise", tint: Theme.accent) {
+            action("Rejoin", icon: "arrow.clockwise", tint: Theme.accent2) {
                 await store.command("rejoin", agents: [agentId])
             }
-            action("Server", icon: "arrow.left.arrow.right", tint: Theme.accent) {
+            action("Server", icon: "arrow.left.arrow.right", tint: Theme.accent2) {
                 await store.command("hop", agents: [agentId])
             }
             action("Neu lesen", icon: "arrow.down.circle", tint: Theme.muted) {
@@ -570,7 +570,7 @@ struct InstanceDetailView: View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(Theme.accent)
+                .foregroundColor(Theme.accent2)
                 .frame(width: 30, height: 30)
                 .background(Theme.accentSoft)
                 .clipShape(RoundedRectangle(cornerRadius: 8))

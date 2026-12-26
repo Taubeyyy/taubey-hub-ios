@@ -374,7 +374,7 @@ struct ItemRow: View {
             VStack(alignment: .trailing, spacing: 4) {
                 Text("×\(item.count)").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundColor(Theme.text)
                 if let note = note {
-                    Text(note).font(.system(size: 12, weight: .medium)).foregroundColor(Theme.accent)
+                    Text(note).font(.system(size: 12, weight: .medium)).foregroundColor(Theme.accent2)
                 } else {
                     Text(Format.number(item.cps) + "/s").font(.system(size: 12)).foregroundColor(Theme.muted)
                 }
@@ -409,7 +409,8 @@ struct ThingRow<Actions: View>: View {
                 .background(tint.opacity(0.13))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 3) {
-                Text(entry.name).font(.system(size: 15, weight: .semibold)).foregroundColor(Theme.text).lineLimit(1)
+                Text(entry.name).font(.system(size: 15, weight: .semibold)).foregroundColor(Theme.text)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     Text("×" + Format.number(entry.count)).font(.system(size: 12.5, weight: .semibold, design: .rounded))
                         .foregroundColor(Theme.muted)

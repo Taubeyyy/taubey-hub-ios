@@ -201,13 +201,13 @@ struct TradeView: View {
                     Avatar(name: p.name, size: 34, online: true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(p.title).font(.system(size: 15, weight: .medium)).foregroundColor(Theme.text).lineLimit(1)
-                        if p.trusted { Text("vertraut").font(.system(size: 11.5, weight: .semibold)).foregroundColor(Theme.accent) }
+                        if p.trusted { Text("vertraut").font(.system(size: 11.5, weight: .semibold)).foregroundColor(Theme.accent2) }
                     }
                     Spacer(minLength: 8)
                     Button { Task { await command("trade.send", ["userId": .number(Double(p.id))]) } } label: {
                         Text("Anfragen").font(.system(size: 13, weight: .semibold))
                             .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(Theme.accentSoft).foregroundColor(Theme.accent)
+                            .background(Theme.accentSoft).foregroundColor(Theme.accent2)
                             .clipShape(Capsule())
                     }
                     .buttonStyle(.borderless)
@@ -234,7 +234,7 @@ struct TradeView: View {
         Section {
             ForEach(live.trusted) { p in
                 HStack(spacing: 12) {
-                    Image(systemName: "star.fill").foregroundColor(Theme.accent)
+                    Image(systemName: "star.fill").foregroundColor(Theme.accent2)
                     Text(p.name).foregroundColor(Theme.text)
                     Spacer()
                     Text(p.id > 0 ? String(p.id) : "").font(.system(size: 12, design: .monospaced)).foregroundColor(Theme.faint)

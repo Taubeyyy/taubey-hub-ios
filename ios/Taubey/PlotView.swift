@@ -397,9 +397,16 @@ private struct SparePicker: View {
     let close: () -> Void
     let pick: (SpareChar) -> Void
     @State private var byPotential = false
+    @State private var search = ""
 
     private func jobValue(_ c: SpareChar) -> Double {
         Double(ladder.firstIndex(of: c.rarity) ?? -1) * 1000 + (boosts[c.mutation] ?? 1)
+    }
+
+    private var shown: [SpareChar] {
+        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
+        if q.isEmpty { return sorted }
+        return sorted.filter { c in [c.name, c.mutation, c.rarity].contains { $0.lowercased().contains(q) } }
     }
 
     private var sorted: [SpareChar] {
@@ -422,7 +429,8 @@ private struct SparePicker: View {
             }
             Section {
                 if spare.isEmpty { Text("Keine freien Charaktere gemeldet.").foregroundColor(Theme.muted) }
-                ForEach(sorted) { char in
+                if !spare.isEmpty && shown.isEmpty { Text("Nichts passt zu „\(search)“.").foregroundColor(Theme.muted) }
+                ForEach(shown) { char in
                     Button { pick(char) } label: {
                         HStack(spacing: 10) {
                             Portrait(name: char.name, game: game, rarity: char.rarity, size: 40, radius: 11)
@@ -451,6 +459,7 @@ private struct SparePicker: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .screenBackground()
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Charakter oder Mutation")
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { close() } } }

@@ -279,7 +279,7 @@ struct ControlRow: View {
             if changed {
                 Circle().fill(Theme.accent).frame(width: 7, height: 7)
             } else if own {
-                Text(ownLabel).font(.system(size: 10, weight: .bold)).foregroundColor(Theme.accent)
+                Text(ownLabel).font(.system(size: 10, weight: .bold)).foregroundColor(Theme.accent2)
                     .padding(.horizontal, 5).padding(.vertical, 1)
                     .background(Theme.accentSoft).clipShape(Capsule())
             }
@@ -413,7 +413,7 @@ struct MultiPicker: View {
                         HStack {
                             Text(value).foregroundColor(Theme.text)
                             Spacer()
-                            if chosen.contains(value) { Image(systemName: "checkmark").foregroundColor(Theme.accent) }
+                            if chosen.contains(value) { Image(systemName: "checkmark").foregroundColor(Theme.accent2) }
                         }
                     }
                     .rowSurface()

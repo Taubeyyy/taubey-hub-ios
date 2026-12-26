@@ -19,7 +19,7 @@ struct AccountView: View {
             List {
                 Section {
                     HStack(spacing: 14) {
-                        Image(systemName: "person.crop.circle.fill").font(.system(size: 40)).foregroundColor(Theme.accent)
+                        Image(systemName: "person.crop.circle.fill").font(.system(size: 40)).foregroundColor(Theme.accent2)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(store.who.isEmpty ? "Angemeldet" : store.who)
                                 .font(.system(size: 18, weight: .semibold)).foregroundColor(Theme.text)
