@@ -312,6 +312,8 @@ check(!AlertSettings(json("{\"alerts\":{\"sacrifice\":false}}")).sacrifice && Al
 
 // MARK: plot (remote control)
 if let report = PlotReport(Demo.answer("/api/agent/1%7Calt/plot")) {
+    check(report.pairs(.active).count == 1 && report.pairs(.ready).first?.b == "Selene", "pairs, the best first")
+    check(report.pairs(.half).first?.missing == "Exodia" && report.pairs(.nobody).first?.missing == nil, "who a pair lacks")
     check(report.stands.count == 7 && report.occupied == 6, "stands read got \(report.stands.count)/\(report.occupied)")
     check(report.usable.count == 6 && report.free == 0 && report.lockedCount == 1, "free and locked stands")
     check(report.stands[0].held && !report.stands[0].pinned && report.stands[0].costTen == 460000000, "stand flags and prices")

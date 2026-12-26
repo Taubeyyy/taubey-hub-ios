@@ -22,7 +22,7 @@ struct PlotView: View {
         store.agentsByName.filter { $0.game == start.game }.map { $0.account }
     }
 
-    enum Page: Hashable { case stands, jobs }
+    enum Page: Hashable { case stands, jobs, pairs }
 
     @State private var page: Page = .stands
     @State private var report: PlotReport?
@@ -40,10 +40,12 @@ struct PlotView: View {
                 ActivityStrip(agent: agent).padding(14).cardSurface()
                 if let r = report {
                     summary(r).appear(0)
-                    SegPicker(selection: $page, options: [(.stands, "Stände · \(r.stands.count)"), (.jobs, "Jobs · \(r.jobs.count)")])
+                    SegPicker(selection: $page, options: [(.stands, "Stände · \(r.stands.count)"), (.jobs, "Jobs · \(r.jobs.count)"),
+                                                          (.pairs, "Pairs · \(r.pairs(.active).count)")])
                     switch page {
                     case .stands: stands(r).appear(1)
                     case .jobs: jobs(r).appear(1)
+                    case .pairs: PairsPage(report: r, game: agent.game) { cmd, args in await send(cmd, args, patience: 90) }.appear(1)
                     }
                 } else if loaded {
                     EmptyHint(icon: "square.grid.3x3", title: "Noch kein Bericht",
@@ -158,8 +160,8 @@ struct PlotView: View {
     }
 
     /// One command; the store shows what it came to, then the plot is read again.
-    private func send(_ cmd: String, _ args: [String: JSONValue]) async {
-        await store.run(cmd, args: args, agent: agent.id)
+    private func send(_ cmd: String, _ args: [String: JSONValue], patience: Int = 15) async {
+        _ = await store.run(cmd, args: args, agent: agent.id, patience: patience)
         await reload()
     }
 }

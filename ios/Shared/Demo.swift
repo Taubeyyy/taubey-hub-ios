@@ -93,6 +93,12 @@ enum Demo {
       {"key":"C|Almira Eye|Gold|L353","name":"Almira Eye","rarity":"Ancient","mutation":"Gold","level":353,"cps":21500000000,"count":1},
       {"key":"C|Miki|Slime","name":"Miki","rarity":"Ancient","mutation":"Slime","level":1,"cps":290000000,"count":1},
       {"key":"C|Orihira|","name":"Orihira","rarity":"Ancient","mutation":"","level":1,"cps":145000000,"count":5}],
+     "pairs":{"active":1,"note":"","list":[
+      {"a":"AI Hoshi","b":"Rubie Hoshi","ra":"God","rb":"Divine","state":"active","haveA":"stand","haveB":"stand"},
+      {"a":"Ferna","b":"Froza","ra":"Legendary","rb":"God","state":"ready","haveA":"bag","haveB":"stand","gain":1908000000000},
+      {"a":"Angelia","b":"Selene","ra":"God","rb":"Divine","state":"ready","haveA":"stand","haveB":"bag","gain":3340000000000},
+      {"a":"Angelia","b":"Exodia","ra":"God","rb":"Omniscient","state":"half","haveA":"stand","haveB":""},
+      {"a":"C.C","b":"Lella","ra":"Supreme","rb":"Omniscient","state":"none","haveA":"","haveB":""}]},
      "items":{"boxes":[{"key":"LegendaryCase","name":"Legendary Box","count":21},{"key":"CosmicCase","name":"Cosmic Box","count":3}],
       "potions":[{"name":"Sinister Potion","count":4,"running":false},{"name":"Luck Potion","count":2,"running":true}],
       "items":[{"name":"Bat","count":1}],

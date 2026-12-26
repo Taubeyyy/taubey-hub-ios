@@ -117,6 +117,12 @@ final class TaubeyUITests: XCTestCase {
                     if done.waitForExistence(timeout: 3) { done.tap() }
                     sleep(1)
                 }
+                let pairs = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Pairs'")).firstMatch
+                if pairs.waitForExistence(timeout: 3) {
+                    pairs.tap()
+                    sleep(1)
+                    shot("07f-plot-pairs")
+                }
                 let jobs = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Jobs'")).firstMatch
                 if jobs.waitForExistence(timeout: 3) {
                     jobs.tap()

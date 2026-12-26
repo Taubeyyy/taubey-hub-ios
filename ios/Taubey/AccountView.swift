@@ -91,7 +91,7 @@ struct AccountView: View {
                     Button {
                         guard let id = pictureAgent?.id else { return }
                         Task { _ = await store.run("dump.pictures", args: [:], agent: id, patience: 60) }
-                    } label: { Label("Bilder der Tränke und Kisten holen", systemImage: "photo.on.rectangle") }
+                    } label: { Label("Alle Bilder und Icons holen", systemImage: "photo.on.rectangle") }
                     .disabled(pictureAgent == nil)
                     NavigationLink {
                         MissingPicturesView()
@@ -99,7 +99,7 @@ struct AccountView: View {
                 } header: {
                     Text("Bilder aus dem Spiel")
                 } footer: {
-                    (Text(pictureAgent.map { "Tränke und Kisten liest \($0.account) im Spiel aus. " } ?? "Für Tränke und Kisten muss eine Instanz online sein. ")
+                    (Text(pictureAgent.map { "Tränke, Kisten und alle Icons liest \($0.account) im Spiel aus, das dauert ein paar Minuten. " } ?? "Dafür muss eine Instanz online sein. ")
                         + Text("Charakterbilder machst du selbst per Screenshot – das Script stellt die Figur dafür groß ins Bild."))
                         .foregroundColor(Theme.faint)
                 }

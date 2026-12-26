@@ -12,6 +12,8 @@ struct PlotReport {
     let stands: [PlotStand]
     let jobs: [PlotJob]
     let spare: [SpareChar]
+    /// Every pair the game knows, as far as the script reports them.
+    let pairs: [PlotPair]
     let items: Items
     /// The placer's own last word.
     let placeNote: String
@@ -49,6 +51,7 @@ struct PlotReport {
         stands = (p["stands"].array ?? []).compactMap(PlotStand.init)
         jobs = (p["jobs"].array ?? []).compactMap(PlotJob.init)
         spare = (p["spare"].array ?? []).compactMap(SpareChar.init)
+        pairs = (p["pairs"]["list"].array ?? []).compactMap(PlotPair.init)
         items = Items(p["items"])
         placeNote = p["place"].string ?? ""
         smart = p["smart"].bool ?? true
@@ -145,6 +148,44 @@ struct PlotJob: Identifiable, Equatable {
         whoRarity = j["who"]["rarity"].string ?? ""
         whoCps = j["who"]["cps"].double ?? 0
         whoLevel = j["who"]["level"].int ?? 0
+    }
+}
+
+/// Two characters that earn three times as much while they stand side by side.
+struct PlotPair: Identifiable, Equatable {
+    enum State: String { case active, ready, half, nobody = "none" }
+
+    var id: String { a + "|" + b }
+    let a: String
+    let b: String
+    let rarityA: String
+    let rarityB: String
+    let state: State
+    let ownsA: Bool
+    let ownsB: Bool
+    /// What it would add per second, before whoever has to make room.
+    let gain: Double
+
+    init?(_ j: JSONValue) {
+        guard let a = j["a"].string, let b = j["b"].string, !a.isEmpty, !b.isEmpty else { return nil }
+        self.a = a
+        self.b = b
+        rarityA = j["ra"].string ?? ""
+        rarityB = j["rb"].string ?? ""
+        state = State(rawValue: j["state"].string ?? "") ?? .nobody
+        ownsA = !(j["haveA"].string ?? "").isEmpty
+        ownsB = !(j["haveB"].string ?? "").isEmpty
+        gain = j["gain"].double ?? 0
+    }
+
+    /// The one that is not there yet, when exactly one is missing.
+    var missing: String? { ownsA == ownsB ? nil : (ownsA ? b : a) }
+}
+
+extension PlotReport {
+    /// One group of pairs, the most worthwhile first.
+    func pairs(_ state: PlotPair.State) -> [PlotPair] {
+        pairs.filter { $0.state == state }.sorted { $0.gain == $1.gain ? $0.id < $1.id : $0.gain > $1.gain }
     }
 }
 
