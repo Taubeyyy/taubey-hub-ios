@@ -14,6 +14,8 @@ struct PlotReport {
     let spare: [SpareChar]
     /// Every pair the game knows, as far as the script reports them.
     let pairs: [PlotPair]
+    /// What the shops sell right now, for buying by hand.
+    let shops: [PlotShop]
     let items: Items
     /// The placer's own last word.
     let placeNote: String
@@ -52,6 +54,7 @@ struct PlotReport {
         jobs = (p["jobs"].array ?? []).compactMap(PlotJob.init)
         spare = (p["spare"].array ?? []).compactMap(SpareChar.init)
         pairs = (p["pairs"]["list"].array ?? []).compactMap(PlotPair.init)
+        shops = (p["shops"].array ?? []).compactMap(PlotShop.init)
         items = Items(p["items"])
         placeNote = p["place"].string ?? ""
         smart = p["smart"].bool ?? true
@@ -149,6 +152,46 @@ struct PlotJob: Identifiable, Equatable {
         whoCps = j["who"]["cps"].double ?? 0
         whoLevel = j["who"]["level"].int ?? 0
     }
+}
+
+/// One of the game's shops as it stands right now.
+struct PlotShop: Identifiable, Equatable {
+    struct Offer: Identifiable, Equatable {
+        let id: String
+        let name: String
+        let benefit: String
+        let stock: Int
+        let cash: Double?
+        let gems: Double?
+
+        init?(_ j: JSONValue) {
+            guard let id = j["id"].string, !id.isEmpty else { return nil }
+            self.id = id
+            name = j["name"].string ?? id
+            benefit = j["benefit"].string ?? ""
+            stock = j["stock"].int ?? 0
+            cash = j["cash"].double
+            gems = j["gems"].double
+        }
+    }
+
+    let id: String
+    let name: String
+    /// When it fills up again, or the visitor leaves; nil when unknown.
+    let restockAt: Date?
+    let offers: [Offer]
+
+    init?(_ j: JSONValue) {
+        guard let id = j["id"].string, !id.isEmpty else { return nil }
+        self.id = id
+        name = j["name"].string ?? id
+        let at = j["restockAt"].double ?? 0
+        restockAt = at > 0 ? Date(timeIntervalSince1970: at) : nil
+        offers = (j["offers"].array ?? []).compactMap(Offer.init)
+    }
+
+    /// In stock first, each part in the shop's own order.
+    var sorted: [Offer] { offers.filter { $0.stock > 0 } + offers.filter { $0.stock <= 0 } }
 }
 
 /// Two characters that earn three times as much while they stand side by side.

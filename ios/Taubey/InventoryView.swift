@@ -209,6 +209,12 @@ struct InventoryView: View {
                       text: "Das Script meldet Boxen, Tränke und Material mit seinem nächsten Bericht – spätestens in einer Minute.")
                 .listRowBackground(Color.clear)
         }
+        if let agent = store.agentsByName.first(where: { $0.game == game && (account.isEmpty || $0.account == account) }) {
+            NavigationLink { ShopView(start: agent) } label: {
+                Label("Shop – mit Gems oder Cash kaufen", systemImage: "cart.fill").foregroundColor(Theme.text)
+            }
+            .rowSurface()
+        }
         ForEach(rows) { row in
             let things = row.things ?? PlotReport.Items()
             let title = rows.count > 1 ? row.account + " · " : ""

@@ -396,6 +396,26 @@ struct InstanceDetailView: View {
 
     private var plotCard: some View {
                 Card(title: "Stände & Jobs", icon: "square.grid.3x3") {
+                    NavigationLink { ShopView(start: agent) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "cart.fill")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(Theme.accent2)
+                                .frame(width: 30, height: 30)
+                                .background(Theme.accentSoft)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Shop").font(.system(size: 15, weight: .medium)).foregroundColor(Theme.text)
+                                Text("Mit Gems oder Cash kaufen").font(.system(size: 12)).foregroundColor(Theme.faint)
+                            }
+                            Spacer(minLength: 6)
+                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(Theme.faint)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle(scale: 0.98))
+                    .accessibilityIdentifier("openShop")
+                    Rectangle().fill(Theme.line).frame(height: 1)
                     NavigationLink {
                         PlotView(start: agent)
                     } label: {

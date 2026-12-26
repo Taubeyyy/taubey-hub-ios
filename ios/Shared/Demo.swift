@@ -93,6 +93,12 @@ enum Demo {
       {"key":"C|Almira Eye|Gold|L353","name":"Almira Eye","rarity":"Ancient","mutation":"Gold","level":353,"cps":21500000000,"count":1},
       {"key":"C|Miki|Slime","name":"Miki","rarity":"Ancient","mutation":"Slime","level":1,"cps":290000000,"count":1},
       {"key":"C|Orihira|","name":"Orihira","rarity":"Ancient","mutation":"","level":1,"cps":145000000,"count":5}],
+     "shops":[
+      {"id":"boost","name":"Boost-Shop","restockAt":4102444800,"offers":[
+       {"id":"Offer1","name":"Cash Potion Lvl. 1","benefit":"1.25x Cash for 5 Min","stock":0,"cash":7500,"gems":50},
+       {"id":"Offer3","name":"Cash Potion Lvl. 3","benefit":"2x Cash for 5 Min","stock":2,"cash":10000000000000000,"gems":10000},
+       {"id":"Offer4","name":"Gems Potion Lvl. 1","benefit":"1.5x Gems for 5 Min","stock":3,"cash":15000000,"gems":150}]},
+      {"id":"secret","name":"Besucher","restockAt":0,"offers":[]}],
      "pairs":{"active":1,"note":"","list":[
       {"a":"AI Hoshi","b":"Rubie Hoshi","ra":"God","rb":"Divine","state":"active","haveA":"stand","haveB":"stand"},
       {"a":"Ferna","b":"Froza","ra":"Legendary","rb":"God","state":"ready","haveA":"bag","haveB":"stand","gain":1908000000000},
