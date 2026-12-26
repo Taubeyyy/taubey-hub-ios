@@ -161,6 +161,8 @@ struct PlotShop: Identifiable, Equatable {
         let name: String
         let benefit: String
         let stock: Int
+        /// Bought once and for all (the gem store).
+        let owned: Bool
         let cash: Double?
         let gems: Double?
 
@@ -170,6 +172,7 @@ struct PlotShop: Identifiable, Equatable {
             name = j["name"].string ?? id
             benefit = j["benefit"].string ?? ""
             stock = j["stock"].int ?? 0
+            owned = j["owned"].bool ?? false
             cash = j["cash"].double
             gems = j["gems"].double
         }

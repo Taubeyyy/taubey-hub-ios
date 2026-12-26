@@ -312,7 +312,8 @@ check(!AlertSettings(json("{\"alerts\":{\"sacrifice\":false}}")).sacrifice && Al
 
 // MARK: plot (remote control)
 if let report = PlotReport(Demo.answer("/api/agent/1%7Calt/plot")) {
-    check(report.shops.first?.sorted.first?.gems == 10000 && report.shops.first?.sorted.last?.stock == 0, "the shop, in stock first")
+    check(report.shops.first?.sorted.first?.id == "TripleHook" && report.shops.first?.sorted.last?.owned == true, "the gem store, owned last")
+    check(report.shops.first { $0.id == "boost" }?.sorted.first?.gems == 10000, "the boost shop, in stock first")
     check(report.shops.last?.offers.isEmpty == true && report.shops.last?.restockAt == nil, "no visitor")
     check(report.pairs(.active).count == 1 && report.pairs(.ready).first?.b == "Selene", "pairs, the best first")
     check(report.pairs(.half).first?.missing == "Exodia" && report.pairs(.nobody).first?.missing == nil, "who a pair lacks")

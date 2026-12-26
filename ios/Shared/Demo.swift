@@ -94,6 +94,10 @@ enum Demo {
       {"key":"C|Miki|Slime","name":"Miki","rarity":"Ancient","mutation":"Slime","level":1,"cps":290000000,"count":1},
       {"key":"C|Orihira|","name":"Orihira","rarity":"Ancient","mutation":"","level":1,"cps":145000000,"count":5}],
      "shops":[
+      {"id":"gem","name":"Gem Store","restockAt":0,"offers":[
+       {"id":"VIP","name":"VIP","benefit":"","stock":0,"owned":true,"gems":75000},
+       {"id":"TripleHook","name":"Triple Hook","benefit":"","stock":1,"owned":false,"gems":3000000},
+       {"id":"TranscendentCatch","name":"Transcendent Catch","benefit":"","stock":1,"owned":false,"gems":30000000}]},
       {"id":"boost","name":"Boost-Shop","restockAt":4102444800,"offers":[
        {"id":"Offer1","name":"Cash Potion Lvl. 1","benefit":"1.25x Cash for 5 Min","stock":0,"cash":7500,"gems":50},
        {"id":"Offer3","name":"Cash Potion Lvl. 3","benefit":"2x Cash for 5 Min","stock":2,"cash":10000000000000000,"gems":10000},

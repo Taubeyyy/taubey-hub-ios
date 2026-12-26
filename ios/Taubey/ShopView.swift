@@ -80,7 +80,7 @@ struct ShopView: View {
     }
 
     private func card(_ shop: PlotShop, _ r: PlotReport) -> some View {
-        Card(title: shop.name, icon: shop.id == "secret" ? "person.fill.questionmark" : "bolt.fill", trailing: refill(shop)) {
+        Card(title: shop.name, icon: icon(shop), trailing: refill(shop)) {
             if shop.offers.isEmpty {
                 Text(shop.id == "secret" ? "Gerade ist kein Besucher da." : "Gerade gibt es hier nichts.")
                     .font(.system(size: 13)).foregroundColor(Theme.muted)
@@ -89,7 +89,19 @@ struct ShopView: View {
         }
     }
 
+    private func icon(_ shop: PlotShop) -> String {
+        ["secret": "person.fill.questionmark", "gem": "diamond.fill"][shop.id] ?? "bolt.fill"
+    }
+
+    /// "2 da"; the gem store sells each thing once.
+    private func state(_ offer: PlotShop.Offer, _ shop: PlotShop) -> String {
+        if offer.owned { return "hast du" }
+        if offer.stock <= 0 { return "ausverkauft" }
+        return shop.id == "gem" ? "" : "\(offer.stock) da"
+    }
+
     private func refill(_ shop: PlotShop) -> String? {
+        if shop.id == "gem" { return "\(shop.offers.filter { $0.owned }.count) von \(shop.offers.count)" }
         guard let at = shop.restockAt, !shop.offers.isEmpty else { return nil }
         let left = at.timeIntervalSinceNow
         guard left > 0, left < 86_400 else { return nil }
@@ -106,8 +118,8 @@ struct ShopView: View {
                     }
                 }
                 Spacer(minLength: 8)
-                Text(offer.stock > 0 ? "\(offer.stock) da" : "ausverkauft")
-                    .font(.system(size: 12.5, weight: .semibold)).foregroundColor(offer.stock > 0 ? Theme.good : Theme.faint)
+                Text(state(offer, shop))
+                    .font(.system(size: 12.5, weight: .semibold)).foregroundColor(offer.stock > 0 || offer.owned ? Theme.good : Theme.faint)
             }
             if offer.stock > 0 {
                 HStack(spacing: 8) {
