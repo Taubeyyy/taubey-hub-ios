@@ -49,7 +49,7 @@ struct CharacterSheet: View {
                         FigureRow(items: [
                             ("Anzahl", "×\(shown.count)"),
                             ("Level", "\(max(1, shown.level))"),
-                            ("Einkommen", Format.number(item.cps) + "/s"),
+                            ("Einkommen", Format.number(shown.cps) + "/s"),
                         ])
                         .padding(.top, 4)
                     }

@@ -54,7 +54,8 @@ extension Agent {
     }
 
     /// Close to the 3500 MB at which the phone's watchdog restarts the game.
-    var memoryHigh: Bool { (memory ?? 0) >= 3200 }
+    /// A script that says it has its menu runs on a PC, where nothing does.
+    var memoryHigh: Bool { metrics["headless"]?.bool != false && (memory ?? 0) >= 3200 }
 }
 
 /// One character with everything of it in the bag: "Itsi Naka" and under it
@@ -86,8 +87,11 @@ struct CharacterGroup: Identifiable, Hashable {
     }
 
     var summary: String {
-        let kinds = variants.count == 1 ? "1 Sorte" : "\(variants.count) Sorten"
-        return topLevel > 1 ? "\(kinds) · bis Level \(topLevel)" : kinds
+        if variants.count == 1 {
+            let what = variants[0].mutation.isEmpty ? "ohne Mutation" : variants[0].mutation
+            return topLevel > 1 ? "\(what) · Lv \(topLevel)" : what
+        }
+        return topLevel > 1 ? "\(variants.count) Sorten · Lv \(topLevel)" : "\(variants.count) Sorten"
     }
 
     /// The group as far as it fits a search: by name or rarity all of it, by

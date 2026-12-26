@@ -281,11 +281,12 @@ if let itsi = demoGroups.first(where: { $0.name == "Itsi Naka" }) {
     check(itsi.variants.map { $0.level } == [543, 1, 1, 1], "highest level first got \(itsi.variants.map { $0.level })")
     check(itsi.variants.map { $0.mutation } == ["Lava", "Lava", "Void", ""], "same mutation, other level stays apart got \(itsi.variants.map { $0.mutation })")
     check(itsi.count == 40 && itsi.topLevel == 543 && itsi.locked, "group totals got \(itsi.count)")
-    check(itsi.summary == "4 Sorten · bis Level 543", "summary got \(itsi.summary)")
+    check(itsi.summary == "4 Sorten · Lv 543", "summary got \(itsi.summary)")
     check(itsi.matching("lava")?.variants.count == 2 && itsi.matching("itsi")?.variants.count == 4 && itsi.matching("xyz") == nil, "search in a group")
 } else {
     check(false, "demo group")
 }
+check(demoGroups.first { $0.name == "AI Hoshi" }?.summary == "ohne Mutation · Lv 12", "one kind says which")
 check(demoInv.groups(game: fishGame, account: "Alt").count == 2, "groups of one account")
 check(demoGroups.first { $0.name == "Rubie Hoshi" }?.count == 80, "the same key adds up across accounts")
 check(demoInv.sorted(demoGroups, by: "rarity").first?.name == "AI Hoshi", "best rarity first")

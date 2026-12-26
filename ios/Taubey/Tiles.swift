@@ -156,7 +156,8 @@ struct JobTile: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    Text(job.name).font(.system(size: 13.5, weight: .semibold)).foregroundColor(Theme.text).lineLimit(1)
+                    Text(job.name).font(.system(size: 13.5, weight: .semibold)).foregroundColor(Theme.text)
+                        .lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
                     if job.held { Image(systemName: "hand.raised.fill").font(.system(size: 10)).foregroundColor(Theme.warn) }
                 }
                 Text(job.busy ? (job.whoName.isEmpty ? "besetzt" : job.whoName) : "frei")
