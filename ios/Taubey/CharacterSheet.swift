@@ -2,28 +2,35 @@ import SwiftUI
 
 /// One character from the inventory: a big picture, what it is, and what can
 /// be done with it - put it on a stand or to work, lock it, change its
-/// picture. Moves go to the account picked at the top of the inventory.
+/// picture. When both accounts have it, the chips say whose copy is meant.
 @MainActor
 struct CharacterSheet: View {
     @EnvironmentObject var store: HubStore
     let item: Item
     let game: String
-    /// The instance of the picked account; nil while "Alle" is picked.
-    let agent: String?
-    let account: String
+    /// The accounts that have exactly this one.
+    let holders: [ItemHolder]
     var onPicture: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
     @State private var plot: PlotReport?
     @State private var picture = false
     @State private var locked: Bool
+    @State private var account: String
 
-    init(item: Item, game: String, agent: String?, account: String, onPicture: @escaping () -> Void = {}) {
+    private var holder: ItemHolder? { holders.first { $0.account == account } }
+    private var agent: String? { holder?.id }
+    /// the copy of the picked account: its count, its level
+    private var shown: Item { holder?.item ?? item }
+
+    init(item: Item, game: String, holders: [ItemHolder], onPicture: @escaping () -> Void = {}) {
         self.item = item
         self.game = game
-        self.agent = agent
-        self.account = account
+        self.holders = holders
         self.onPicture = onPicture
-        _locked = State(initialValue: item.locked)
+        // the first account that is on, so a move goes somewhere
+        let first = holders.first { $0.online } ?? holders.first
+        _account = State(initialValue: first?.account ?? "")
+        _locked = State(initialValue: first?.item.locked ?? item.locked)
     }
 
     var body: some View {
@@ -40,8 +47,8 @@ struct CharacterSheet: View {
                             }
                         }
                         FigureRow(items: [
-                            ("Anzahl", "×\(item.count)"),
-                            ("Level", item.level > 0 ? "\(item.level)" : "1"),
+                            ("Anzahl", "×\(shown.count)"),
+                            ("Level", "\(max(1, shown.level))"),
                             ("Einkommen", Format.number(item.cps) + "/s"),
                         ])
                         .padding(.top, 4)
@@ -50,6 +57,16 @@ struct CharacterSheet: View {
                     .padding(.vertical, 8)
                 }
                 .rowSurface()
+
+                if holders.count > 1 {
+                    Section {
+                        AccountChips(selection: $account, accounts: holders.map { $0.account }, allowAll: false) { name in
+                            holders.contains { $0.account == name && $0.online }
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                    }
+                }
 
                 if let agent = agent {
                     Section {
@@ -76,7 +93,7 @@ struct CharacterSheet: View {
                     .rowSurface()
                 } else {
                     Section {
-                        Label("Wähle oben im Inventar einen Account, dann kannst du ihn setzen.", systemImage: "person.crop.circle.badge.questionmark")
+                        Label("Der steht gerade in keinem Rucksack mehr.", systemImage: "shippingbox")
                             .font(.system(size: 14)).foregroundColor(Theme.muted)
                     }
                     .rowSurface()
@@ -93,8 +110,12 @@ struct CharacterSheet: View {
             .navigationTitle(item.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
-            .task {
-                if let agent = agent { plot = try? await store.api.plot(agent: agent) }
+            .task(id: account) {
+                locked = shown.locked
+                plot = nil
+                guard let id = agent else { return }
+                let fresh = try? await store.api.plot(agent: id)
+                if id == agent { plot = fresh }
             }
             .sheet(isPresented: $picture) {
                 PictureSheet(item: item, game: game) { onPicture() }

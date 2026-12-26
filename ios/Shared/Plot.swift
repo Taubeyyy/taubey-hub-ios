@@ -55,6 +55,10 @@ struct PlotReport {
         age = answer["age"].int
     }
 
+    /// Stands that can be used, and those among them nobody stands on.
+    var usable: [PlotStand] { stands.filter { $0.has || !$0.locked } }
+    var free: Int { usable.filter { !$0.has }.count }
+    var lockedCount: Int { stands.count - usable.count }
     var occupied: Int { stands.filter { $0.has }.count }
     var income: Double { stands.reduce(0) { $0 + ($1.has ? $1.cps : 0) } }
 }

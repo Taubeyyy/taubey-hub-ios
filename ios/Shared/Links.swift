@@ -11,6 +11,14 @@ enum HubLink {
         return PushLogic.tab(for: view.lowercased())
     }
 
+    /// The account a push is about (&account=), so the app shows that one.
+    static func account(for url: URL) -> String? {
+        guard url.scheme?.lowercased() == "taubey" else { return nil }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        guard let name = items.first(where: { $0.name == "account" })?.value, !name.isEmpty else { return nil }
+        return name
+    }
+
     /// The link the server puts into a Bark push for a view.
     static func url(view: String) -> String {
         view.isEmpty ? "taubey://open" : "taubey://open?view=" + view

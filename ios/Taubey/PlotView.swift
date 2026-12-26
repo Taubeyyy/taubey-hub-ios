@@ -7,7 +7,20 @@ import SwiftUI
 @MainActor
 struct PlotView: View {
     @EnvironmentObject var store: HubStore
-    let agent: Agent
+    /// the instance it was opened for; the chips at the top switch
+    let start: Agent
+    @State private var picked = ""
+
+    /// The newest copy from the store, so the activity follows along.
+    private var agent: Agent {
+        let all = store.overview?.agents ?? []
+        if !picked.isEmpty, let other = all.first(where: { $0.account == picked && $0.game == start.game }) { return other }
+        return all.first { $0.id == start.id } ?? start
+    }
+
+    private var accounts: [String] {
+        store.agentsByName.filter { $0.game == start.game }.map { $0.account }
+    }
 
     enum Page: Hashable { case stands, jobs }
 
@@ -20,6 +33,11 @@ struct PlotView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
+                if accounts.count > 1 {
+                    AccountChips(selection: Binding(get: { agent.account }, set: { switchTo($0) }), accounts: accounts,
+                                 allowAll: false) { store.isOnline($0) }
+                }
+                ActivityStrip(agent: agent).padding(14).cardSurface()
                 if let r = report {
                     summary(r).appear(0)
                     SegPicker(selection: $page, options: [(.stands, "Stände · \(r.stands.count)"), (.jobs, "Jobs · \(r.jobs.count)")])
@@ -74,8 +92,13 @@ struct PlotView: View {
         HStack(spacing: 10) {
             Tile(caption: "Einkommen", value: Format.number(r.income) + "/s")
             Tile(caption: "Futter", value: Format.number(r.food))
-            Tile(caption: "Belegt", value: "\(r.occupied)/\(r.stands.count)")
+            Tile(caption: "Belegt", value: "\(r.occupied)/\(r.usable.count)", sub: standsLeft(r))
         }
+    }
+
+    private func standsLeft(_ r: PlotReport) -> String {
+        let free = r.free == 0 ? "keiner frei" : "\(r.free) frei"
+        return r.lockedCount == 0 ? free : "\(free) · \(r.lockedCount) zu"
     }
 
     private func stands(_ r: PlotReport) -> some View {
@@ -118,8 +141,20 @@ struct PlotView: View {
     // MARK: talking to the script
 
     private func reload() async {
-        if let fresh = try? await store.api.plot(agent: agent.id) { report = fresh }
+        let id = agent.id
+        let fresh = try? await store.api.plot(agent: id)
+        // switched while it was on its way: that answer is the other account's
+        guard id == agent.id else { return }
+        if let fresh = fresh { report = fresh }
         loaded = true
+    }
+
+    private func switchTo(_ account: String) {
+        guard account != agent.account else { return }
+        picked = account
+        report = nil
+        loaded = false
+        Task { await reload() }
     }
 
     /// One command; the store shows what it came to, then the plot is read again.

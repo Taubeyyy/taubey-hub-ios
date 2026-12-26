@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Everything the accounts hold, three ways: the characters, what is new,
+/// Everything the accounts hold, three ways: the characters (one row each,
+/// a tap opens its levels and mutations), what is new,
 /// and the items (boxes, potions, materials) - all of them together or one
 /// account at a time.
 @MainActor
@@ -8,11 +9,16 @@ struct InventoryView: View {
     @EnvironmentObject var store: HubStore
     @State private var inventory: Inventory?
     @State private var game = ""
-    @State private var account = ""
+    /// the bag by character, as sorted and searched: worked out when something
+    /// changes, not with every redraw (a bag has 3500 entries)
+    @State private var groups: [CharacterGroup] = []
+    @State private var opened: Set<String> = []
     @State private var search = ""
     @State private var sort = "rarity"
     @State private var page: Page = .characters
     @State private var editing: Item?
+    /// the account picked for the whole app
+    private var account: String { store.account }
     /// bumped after a picture changed, so every row asks again
     @State private var pictures = 0
     @State private var busy = false
@@ -25,7 +31,7 @@ struct InventoryView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 12) {
                         if let inv = inventory, accounts(inv).count > 1 {
-                            AccountChips(selection: $account, accounts: accounts(inv)) { name in
+                            AccountChips(selection: $store.account, accounts: accounts(inv)) { name in
                                 inv.rows.contains { $0.account == name && $0.online }
                             }
                         }
@@ -54,8 +60,15 @@ struct InventoryView: View {
             .navigationTitle("Inventar")
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { sortMenu } }
             .task { await load() }
+            // a command changed the bag: fetch it again
+            .onChange(of: store.lastCommandAt) { _ in Task { await load() } }
+            .onChange(of: store.account) { _ in regroup() }
+            .onChange(of: game) { _ in regroup() }
+            .onChange(of: sort) { _ in regroup() }
+            .onChange(of: search) { _ in regroup() }
             .sheet(item: $editing) { item in
-                CharacterSheet(item: item, game: game, agent: agentId, account: account) { pictures += 1 }
+                CharacterSheet(item: item, game: game,
+                               holders: inventory?.holders(of: item.key, game: game, account: account) ?? []) { pictures += 1 }
                     .presentationDragIndicator(.visible)
             }
         }
@@ -69,14 +82,13 @@ struct InventoryView: View {
                 let counts = Dictionary(grouping: inv.rows, by: { $0.game }).mapValues { $0.count }
                 game = inv.games.max { (counts[$0] ?? 0) < (counts[$1] ?? 0) } ?? ""
             }
-            if !account.isEmpty && !accounts(inv).contains(account) { account = "" }
+            regroup()
         }
     }
 
-    /// The instance of the account picked at the top - where moves go.
-    private var agentId: String? {
-        guard !account.isEmpty else { return nil }
-        return inventory?.rows.first { $0.game == game && $0.account == account }?.id
+    private func regroup() {
+        guard let inv = inventory else { return }
+        groups = inv.sorted(inv.groups(game: game, account: account).compactMap { $0.matching(search) }, by: sort)
     }
 
     private func accounts(_ inv: Inventory) -> [String] {
@@ -88,6 +100,7 @@ struct InventoryView: View {
             Picker("Sortieren", selection: $sort) {
                 Label("Seltenheit", systemImage: "sparkles").tag("rarity")
                 Label("Einkommen", systemImage: "dollarsign.circle").tag("cps")
+                Label("Level", systemImage: "arrow.up.circle").tag("level")
                 Label("Anzahl", systemImage: "number").tag("count")
                 Label("Name", systemImage: "textformat").tag("name")
             }
@@ -112,38 +125,44 @@ struct InventoryView: View {
 
     // MARK: characters
 
-    private func sorted(_ inv: Inventory) -> [Item] {
-        var list = inv.merged(game: game, account: account).filter { matches($0.name, $0.mutation, $0.rarity) }
-        switch sort {
-        case "cps": list.sort { $0.cps > $1.cps }
-        case "count": list.sort { $0.count > $1.count }
-        case "name": list.sort { $0.name.lowercased() < $1.name.lowercased() }
-        default:
-            list.sort {
-                let a = inv.rank($0.rarity), b = inv.rank($1.rarity)
-                if a != b { return a > b }
-                return $0.cps > $1.cps
-            }
-        }
-        return list
-    }
-
     @ViewBuilder
     private func characters(_ inv: Inventory) -> some View {
-        let list = sorted(inv)
-        if list.isEmpty {
+        if groups.isEmpty {
             EmptyHint(icon: "person.3", title: "Nichts gefunden", text: emptyText(inv)).listRowBackground(Color.clear)
         } else {
             Section {
-                ForEach(list) { item in
-                    Button { editing = item } label: { ItemRow(item: item, game: game, bust: pictures, boost: store.mutationBoosts[item.mutation]) }
-                        .buttonStyle(PressStyle(scale: 0.985))
-                        .rowSurface()
+                ForEach(groups) { group in
+                    Button { tap(group) } label: {
+                        GroupRow(group: group, game: game, bust: pictures, open: opened.contains(group.id))
+                    }
+                    .buttonStyle(PressStyle(scale: 0.985))
+                    .rowSurface()
+                    if group.variants.count > 1 && opened.contains(group.id) {
+                        ForEach(group.variants, id: \.key) { item in
+                            Button { editing = item } label: {
+                                VariantRow(item: item, boost: store.mutationBoosts[item.mutation])
+                            }
+                            .buttonStyle(PressStyle(scale: 0.985))
+                            .rowSurface()
+                        }
+                    }
                 }
             } header: {
-                Text("\(list.count) Sorten · \(Format.number(Double(list.reduce(0) { $0 + $1.count }))) Stück")
+                Text("\(groups.count) Charaktere · \(Format.number(Double(groups.reduce(0) { $0 + $1.count }))) Stück")
                     .foregroundColor(Theme.muted)
             }
+        }
+    }
+
+    /// A character with one kind opens it right away, any other unfolds.
+    private func tap(_ group: CharacterGroup) {
+        Haptics.tap()
+        if group.variants.count == 1 {
+            editing = group.variants[0]
+            return
+        }
+        withAnimation(Motion.snap) {
+            if opened.contains(group.id) { opened.remove(group.id) } else { opened.insert(group.id) }
         }
     }
 
@@ -256,6 +275,72 @@ struct InventoryView: View {
                 .opacity(busy ? 0.5 : 1)
         }
         .buttonStyle(.borderless)
+    }
+}
+
+/// One character in the bag, all its copies together.
+struct GroupRow: View {
+    let group: CharacterGroup
+    let game: String
+    var bust: Int = 0
+    let open: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Portrait(name: group.name, game: game, rarity: group.rarity, size: 44, radius: 11, bust: bust)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 5) {
+                    Text(group.name).font(.system(size: 15, weight: .semibold)).foregroundColor(Theme.text).lineLimit(1)
+                    if group.locked { Image(systemName: "lock.fill").font(.system(size: 10)).foregroundColor(Theme.muted) }
+                }
+                HStack(spacing: 7) {
+                    RarityText(name: group.rarity, size: 12)
+                    Text(group.summary).font(.system(size: 12)).foregroundColor(Theme.muted).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 4) {
+                Text("×" + Format.number(Double(group.count)))
+                    .font(.system(size: 15, weight: .bold, design: .rounded)).foregroundColor(Theme.text)
+                Text(Format.number(group.cps) + "/s").font(.system(size: 12)).foregroundColor(Theme.muted)
+            }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 11, weight: .bold)).foregroundColor(Theme.faint)
+                .rotationEffect(.degrees(open ? 90 : 0))
+        }
+        .padding(.vertical, 3)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One kind of a character under its row: "2× Lava ×7 · Level 1".
+struct VariantRow: View {
+    let item: Item
+    var boost: Double? = nil
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(Format.number(Double(item.count)) + "×")
+                .font(.system(size: 14, weight: .bold, design: .rounded)).foregroundColor(Theme.text)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: 52, alignment: .trailing)
+            if item.mutation.isEmpty {
+                Text("ohne Mutation").font(.system(size: 12.5)).foregroundColor(Theme.muted)
+            } else {
+                MutationChip(name: item.mutation, boost: boost)
+            }
+            Text("Level \(max(1, item.level))")
+                .font(.system(size: 12.5, weight: item.level > 1 ? .bold : .regular))
+                .foregroundColor(item.level > 1 ? Theme.accent2 : Theme.muted)
+                .lineLimit(1)
+            if item.locked { Image(systemName: "lock.fill").font(.system(size: 10)).foregroundColor(Theme.muted) }
+            Spacer(minLength: 6)
+            Text(Format.number(item.cps) + "/s").font(.system(size: 12.5, design: .rounded)).foregroundColor(Theme.muted).lineLimit(1)
+        }
+        .padding(.vertical, 2)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

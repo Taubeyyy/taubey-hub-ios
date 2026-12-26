@@ -120,6 +120,7 @@ struct RootView: View {
         // a tapped Bark message: taubey://open?view=… lands on its tab
         .onOpenURL { url in
             if let wanted = HubLink.tab(for: url) { tab = wanted }
+            if let account = HubLink.account(for: url) { store.pick(account) }
             // events: the overview opens them as a sheet
             let view = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "view" }?.value ?? ""
             if view == "activity" || view == "events" { store.openEvents = true }

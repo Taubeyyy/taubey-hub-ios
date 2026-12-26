@@ -84,6 +84,7 @@ struct PushSection: View {
             .rowSurface()
 
             Section {
+                Toggle(isOn: bind(\.sacrifice, "sacrifice")) { Label("Bereit zum Sacrifice (Rebirth 250)", systemImage: "flame") }
                 Toggle(isOn: bind(\.trouble, "trouble")) { Label("Probleme", systemImage: "exclamationmark.triangle") }
                 Toggle(isOn: bind(\.silent, "silent")) { Label("Account geht offline", systemImage: "bolt.horizontal.circle") }
                 Toggle(isOn: bind(\.back, "back")) { Label("Account ist wieder da", systemImage: "checkmark.circle") }

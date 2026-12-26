@@ -163,6 +163,27 @@ final class TaubeyUITests: XCTestCase {
         tab("Inventar")
         sleep(2)
         shot("11-inventar")
+        // one character unfolded: its levels and mutations
+        let itsi = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Itsi Naka'")).firstMatch
+        if itsi.waitForExistence(timeout: 3) {
+            itsi.tap()
+            sleep(1)
+            shot("11f-inventar-offen")
+            itsi.tap()
+            sleep(1)
+        }
+        // both accounts have this one: the sheet asks whose
+        let both = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Rubie Hoshi'")).firstMatch
+        if both.waitForExistence(timeout: 3) {
+            both.tap()
+            sleep(2)
+            let kind = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Electric'")).firstMatch
+            if !app.buttons["Fertig"].firstMatch.exists, kind.exists { kind.tap(); sleep(2) }
+            shot("11g-charakter-beide")
+            let done = app.buttons["Fertig"].firstMatch
+            if done.waitForExistence(timeout: 3) { done.tap() }
+            sleep(1)
+        }
         let altChip = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Taubeyyyy'")).firstMatch
         if altChip.waitForExistence(timeout: 3) {
             altChip.tap()

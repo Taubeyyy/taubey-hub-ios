@@ -6,7 +6,6 @@ import SwiftUI
 @MainActor
 struct TradeView: View {
     @EnvironmentObject var store: HubStore
-    @State private var account = ""
     @State private var live: TradeLive?
     @State private var version = 0
     @State private var loaded = false
@@ -19,14 +18,14 @@ struct TradeView: View {
             .sorted { a, b in a.online != b.online ? a.online : a.account.lowercased() < b.account.lowercased() }
     }
 
-    private var agent: Agent? { agents.first { $0.account == account } ?? agents.first }
+    private var agent: Agent? { agents.first { $0.account == store.account } ?? agents.first }
 
     var body: some View {
         NavigationStack {
             List {
                 if agents.count > 1 {
                     Section {
-                        AccountChips(selection: $account, accounts: agents.map { $0.account }, allowAll: false) { name in
+                        AccountChips(selection: Binding(get: { agent?.account ?? "" }, set: { store.account = $0 }), accounts: agents.map { $0.account }, allowAll: false) { name in
                             agents.contains { $0.account == name && $0.online }
                         }
                     }
@@ -70,8 +69,6 @@ struct TradeView: View {
     /// Waits on the server for each new version; a fresh one replaces the old.
     private func follow() async {
         guard let id = agent?.id else { loaded = true; return }
-        // one account is always picked here - the chip shows which
-        if account.isEmpty, let first = agent?.account { account = first }
         version = 0
         live = nil
         loaded = false

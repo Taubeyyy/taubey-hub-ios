@@ -39,6 +39,8 @@ struct AlertSettings: Equatable {
     var silent = true
     var back = true
     var summary = true
+    /// an account reached rebirth 250
+    var sacrifice = true
     var catches = ""
     /// characters announced whatever their rarity
     var catchNames: [String] = []
@@ -57,6 +59,7 @@ struct AlertSettings: Equatable {
         silent = a["silent"].bool ?? true
         back = a["back"].bool ?? true
         summary = a["summary"].bool ?? true
+        sacrifice = a["sacrifice"].bool ?? true
         catches = a["catches"].string ?? ""
         catchNames = a["catchNames"].strings
         appPush = j["apns"]["available"].bool ?? false

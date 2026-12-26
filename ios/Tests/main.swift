@@ -274,9 +274,44 @@ check(demoInv.fresh(game: "Fish an Anime RNG", account: "Alt").isEmpty, "nothing
 check(demoInv.things(game: "Fish an Anime RNG", account: "").count == 1, "items from one instance")
 check(demoInv.things(game: "Fish an Anime RNG", account: "").first?.things?.boxes.first?.count == 21, "boxes in the inventory")
 
+// MARK: the bag by character
+let fishGame = "Fish an Anime RNG"
+let demoGroups = demoInv.groups(game: fishGame, account: "")
+if let itsi = demoGroups.first(where: { $0.name == "Itsi Naka" }) {
+    check(itsi.variants.map { $0.level } == [543, 1, 1, 1], "highest level first got \(itsi.variants.map { $0.level })")
+    check(itsi.variants.map { $0.mutation } == ["Lava", "Lava", "Void", ""], "same mutation, other level stays apart got \(itsi.variants.map { $0.mutation })")
+    check(itsi.count == 40 && itsi.topLevel == 543 && itsi.locked, "group totals got \(itsi.count)")
+    check(itsi.summary == "4 Sorten · bis Level 543", "summary got \(itsi.summary)")
+    check(itsi.matching("lava")?.variants.count == 2 && itsi.matching("itsi")?.variants.count == 4 && itsi.matching("xyz") == nil, "search in a group")
+} else {
+    check(false, "demo group")
+}
+check(demoInv.groups(game: fishGame, account: "Alt").count == 2, "groups of one account")
+check(demoGroups.first { $0.name == "Rubie Hoshi" }?.count == 80, "the same key adds up across accounts")
+check(demoInv.sorted(demoGroups, by: "rarity").first?.name == "AI Hoshi", "best rarity first")
+check(demoInv.sorted(demoGroups, by: "level").first?.name == "Itsi Naka", "highest level first")
+let rubieHolders = demoInv.holders(of: "C|Rubie Hoshi|Electric", game: fishGame, account: "")
+check(rubieHolders.map { $0.account } == ["Alt", "Taubeyyyy"] && rubieHolders[0].item.count == 4, "who has it")
+check(demoInv.holders(of: "C|Rubie Hoshi|Electric", game: fishGame, account: "Alt").count == 1, "who has it, one account")
+
+// MARK: two accounts
+if let busy = demoOverview.agents.first(where: { $0.account == "Taubeyyyy" }), let alt = demoOverview.agents.first(where: { $0.account == "Alt" }) {
+    check(busy.activity?.stoppable == true && busy.doing == "Charakter tauschen" && busy.activity?.waiting == ["Füttern"], "activity read")
+    check(alt.activity == nil && !alt.doing.isEmpty, "a script without the activity still says something")
+    check(busy.sacrifice?.ready == false && busy.sacrifice?.text == "noch 57 Rebirths", "way to the sacrifice got \(busy.sacrifice?.text ?? "nil")")
+    check(alt.sacrifice?.ready == true && alt.sacrifice?.fraction == 1, "ready at 250")
+    check(!busy.memoryHigh && alt.memoryHigh, "memory warning")
+    check(busy.extraLines.contains { $0.0 == "Script-Version" && $0.1 == "4.0" }, "script version stays text")
+}
+check(SacrificeProgress(rebirths: 249).text == "noch 1 Rebirth", "one rebirth left")
+check(HubLink.account(for: URL(string: "taubey://open?view=overview&account=Taubeyyyy")!) == "Taubeyyyy", "link names the account")
+check(HubLink.account(for: URL(string: "taubey://open?view=trade")!) == nil, "link without an account")
+check(!AlertSettings(json("{\"alerts\":{\"sacrifice\":false}}")).sacrifice && AlertSettings(json("{}")).sacrifice, "sacrifice switch read")
+
 // MARK: plot (remote control)
 if let report = PlotReport(Demo.answer("/api/agent/1%7Calt/plot")) {
     check(report.stands.count == 7 && report.occupied == 6, "stands read got \(report.stands.count)/\(report.occupied)")
+    check(report.usable.count == 6 && report.free == 0 && report.lockedCount == 1, "free and locked stands")
     check(report.stands[0].held && !report.stands[0].pinned && report.stands[0].costTen == 460000000, "stand flags and prices")
     check(report.stands[2].costTen == nil && report.stands[6].locked, "missing price stays nil, locked stand")
     check(report.stands[3].label == "Stand 5 · bezahlt" && report.stands[0].label == "Stand 1", "stand label got \(report.stands[3].label)")

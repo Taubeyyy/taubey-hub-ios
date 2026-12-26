@@ -20,12 +20,11 @@ struct OverviewView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     if store.accounts.count > 1 {
-                        AccountChips(selection: $store.account, accounts: store.accounts) { name in
-                            (store.overview?.agents ?? []).contains { $0.account == name && $0.online }
-                        }
+                        AccountChips(selection: $store.account, accounts: store.accounts) { store.isOnline($0) }
                     }
                     if let error = store.error { ErrorBanner(text: error) }
                     if let update = store.update { UpdateBanner(release: update) }
+                    accountCards.appear(0)
                     if let o = store.shown {
                         tiles(o).appear(0)
                         if let next = o.nextRebirth { rebirth(next).appear(1) }
@@ -64,6 +63,23 @@ struct OverviewView: View {
             }
             .onChange(of: store.account) { _ in Task { await store.refresh() } }
             .task(id: "\(metric)-\(hours)-\(store.account)") { await loadHistory() }
+        }
+    }
+
+    /// Every account with what it is doing, or only the picked one.
+    @ViewBuilder
+    private var accountCards: some View {
+        let agents = store.agentsByName.filter { store.account.isEmpty || $0.account == store.account }
+        if !agents.isEmpty {
+            VStack(spacing: 12) {
+                ForEach(agents) { agent in
+                    AccountCard(agent: agent, open: agents.count > 1 ? {
+                        Haptics.tap()
+                        withAnimation(Motion.snap) { store.account = agent.account }
+                    } : nil)
+                }
+                if agents.count > 1 { AllAccountsBar(agents: agents) }
+            }
         }
     }
 

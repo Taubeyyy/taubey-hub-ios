@@ -38,7 +38,7 @@ enum Demo {
         if p.hasPrefix("/api/command") { return json("{\"ok\":true,\"sent\":1,\"ids\":[7]}") }
         if p.hasPrefix("/api/alerts/test") { return json("{\"ok\":true,\"bark\":true,\"barkError\":null}") }
         if p.hasPrefix("/api/alerts") {
-            return json("{\"ok\":true,\"alerts\":{\"trouble\":true,\"silent\":true,\"back\":true,\"summary\":true,\"catches\":\"God\"},\"apns\":{\"available\":false,\"devices\":0},\"barkSet\":true,\"barkHint\":\"…k3Qx\"}")
+            return json("{\"ok\":true,\"alerts\":{\"trouble\":true,\"silent\":true,\"back\":true,\"summary\":true,\"sacrifice\":true,\"catches\":\"God\"},\"apns\":{\"available\":false,\"devices\":0},\"barkSet\":true,\"barkHint\":\"…k3Qx\"}")
         }
         return json("{\"ok\":true,\"applied\":1,\"sent\":1}")
     }
@@ -118,6 +118,7 @@ enum Demo {
                   "Cash":"206Qi","Gems":"3.42M","Food":"2.55B","Rebirths":"193","Next rebirth":"34m 46s  (236Qi short)","Next rod":"all bought","paused":false},
          "metrics":{"cashPerSec":113170867251891070,"catchesPerMin":277.2,"gemsPerMin":6785.8,"cash":206123101412664670000,
                     "gems":3415098,"rebirths":193,"catches":8213,"rod":"Rod of the Heavens","paused":false,"rebirthCost":286791049603165450000,
+                    "activity":{"now":"Charakter tauschen","waiting":["Füttern"],"stoppable":true},"script":"4.0","headless":true,"memMb":2299,"luaMb":75,
                     "food":2550000000,"casts":8950,"cashEarned":912000000000000000000,"gemsEarned":48200000,"runtime":22320,
                     "rarities":{"Common":512,"Rare":388,"Epic":240,"Legendary":170,"Divine":31,"God":1},
                     "ladder":["Common","Uncommon","Rare","Epic","Legendary","Mythical","Cosmic","Secret","Rainbow","Ascended",
@@ -127,20 +128,20 @@ enum Demo {
         """
         let alt = """
         {"id":"1|alt|fish an anime rng","account":"Alt","game":"Fish an Anime RNG","group":"",
-         "stats":{"note":"feeding","Runtime":"2d 3h","Cash/s":"1.2Qa","Catches":"41K","Rebirths":"88","paused":false},
+         "stats":{"note":"feeding","Runtime":"2d 3h","Cash/s":"1.2Qa","Catches":"41K","Rebirths":"250","paused":false},
          "metrics":{"cashPerSec":1200000000000000,"catchesPerMin":204.5,"gemsPerMin":3100,"cash":9800000000000000000,
-                    "gems":120400,"rebirths":88,"catches":41022,"rod":"Rod of Hell","paused":false,"food":96000000,"casts":44100},
+                    "gems":120400,"rebirths":250,"memMb":3310,"catches":41022,"rod":"Rod of Hell","paused":false,"food":96000000,"casts":44100},
          "overrides":0,"pending":1,"age":9,"uptime":184000,"online":true}
         """
         let agents = altOnly ? "[\(alt)]" : "[\(main),\(alt)]"
         let totals = altOnly
             ? """
               {"online":1,"total":1,"cash":9800000000000000000,"gems":120400,"cashPerSec":1200000000000000,"gemsPerMin":3100,
-               "catches":41022,"catchesPerMin":204.5,"rebirths":88,"food":96000000,"casts":44100,"nextRebirth":null}
+               "catches":41022,"catchesPerMin":204.5,"rebirths":250,"food":96000000,"casts":44100,"nextRebirth":null}
               """
             : """
               {"online":2,"total":2,"cash":206123101412664670000,"gems":3535498,
-               "cashPerSec":114370867251891070,"gemsPerMin":9885.8,"catches":49235,"catchesPerMin":481.7,"rebirths":281,"food":2646000000,"casts":53050,
+               "cashPerSec":114370867251891070,"gemsPerMin":9885.8,"catches":49235,"catchesPerMin":481.7,"rebirths":443,"food":2646000000,"casts":53050,
                "castsPerMin":521.3,
                "cashEarned":912000000000000000000,"gemsEarned":48200000,
                "nextRebirth":{"account":"Taubeyyyy","cost":286791049603165450000,"short":80667948190500780000,"eta":713}}
@@ -175,7 +176,10 @@ enum Demo {
         {"name":"AI Hoshi","rarity":"God","mutation":"","count":1,"level":12,"cps":1200000000},
         {"name":"Kaneko II","rarity":"Celestial","mutation":"Void","count":3,"level":4,"cps":82000000},
         {"name":"Rubie Hoshi","rarity":"Divine","mutation":"Electric","count":76,"level":1,"cps":2300000},
-        {"name":"Itsi Naka","rarity":"Ascended","mutation":"Void","count":14,"level":1,"cps":1493958},
+        {"name":"Itsi Naka","rarity":"Ascended","mutation":"Lava","count":1,"level":543,"cps":310000000,"key":"C|Itsi Naka|Lava|L543","locked":true},
+        {"name":"Itsi Naka","rarity":"Ascended","mutation":"Lava","count":2,"level":1,"cps":1743000,"key":"C|Itsi Naka|Lava"},
+        {"name":"Itsi Naka","rarity":"Ascended","mutation":"Void","count":14,"level":1,"cps":1493958,"key":"C|Itsi Naka|Void"},
+        {"name":"Itsi Naka","rarity":"Ascended","mutation":"","count":23,"level":1,"cps":248993,"key":"C|Itsi Naka|"},
         {"name":"Dantessa","rarity":"Rainbow","mutation":"Blood","count":307,"level":1,"cps":63334},
         {"name":"Nazira","rarity":"Secret","mutation":"","count":52,"level":2,"cps":41000},
         {"name":"Hatsuna Mika","rarity":"Cosmic","mutation":"","count":91,"level":1,"cps":20500}]},

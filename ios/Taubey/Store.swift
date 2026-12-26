@@ -45,11 +45,13 @@ final class HubStore: ObservableObject {
     /// Every instance - the Instances tab, notifications.
     @Published var overview: Overview?
     /// The overview page narrowed to `account` (nil while that is "all").
+    /// The account is picked once for the whole app: overview, bag, trade.
     @Published var focus: Overview?
     @Published var account: String = UserDefaults.standard.string(forKey: "focus.account") ?? "" {
         didSet {
             UserDefaults.standard.set(account, forKey: "focus.account")
-            if account.isEmpty { focus = nil }
+            // never show the last account's numbers under the new name
+            if account != oldValue { focus = nil }
         }
     }
     @Published var rarityRange = "session"
@@ -222,6 +224,23 @@ final class HubStore: ObservableObject {
         Array(Set((overview?.agents ?? []).map { $0.account })).sorted { $0.lowercased() < $1.lowercased() }
     }
 
+    func isOnline(_ account: String) -> Bool {
+        (overview?.agents ?? []).contains { $0.account == account && $0.online }
+    }
+
+    /// Picks the account a tapped message is about, whatever its spelling.
+    func pick(_ name: String) {
+        account = accounts.first { $0.lowercased() == name.lowercased() } ?? name
+    }
+
+    /// The instances in a fixed order, so a card never jumps under the finger.
+    var agentsByName: [Agent] {
+        (overview?.agents ?? []).sorted {
+            let a = $0.account.lowercased(), b = $1.account.lowercased()
+            return a == b ? $0.id < $1.id : a < b
+        }
+    }
+
     /// What the overview page shows.
     var shown: Overview? {
         account.isEmpty ? overview : (focus ?? nil)
@@ -276,6 +295,8 @@ final class HubStore: ObservableObject {
         // restarting it - gets its command when it is back: the server keeps
         // it five minutes. One that is online has to take it within 12 s.
         let wasOnline = overview?.agents.first { $0.id == agent }?.online ?? true
+        // with several accounts every result says whose it is
+        let who = accounts.count > 1 ? (overview?.agents.first { $0.id == agent }?.account).map { $0 + ": " } ?? "" : ""
         say(wasOnline ? "Gesendet …" : "Instanz ist offline – der Befehl wartet bis zu 5 min auf sie")
         let start = Date()
         let deadline = start.addingTimeInterval(wasOnline ? Double(patience) * 2 + 15 : 300 + Double(patience) * 2)
@@ -306,7 +327,7 @@ final class HubStore: ObservableObject {
                 say("Läuft …")
             case "done", "failed":
                 let ok = step == "done"
-                say((ok ? "✓ " : "✗ ") + (now.note.isEmpty ? (ok ? "Erledigt" : "Ging nicht") : Lingo.value(now.note)))
+                say((ok ? "✓ " : "✗ ") + who + (now.note.isEmpty ? (ok ? "Erledigt" : "Ging nicht") : Lingo.value(now.note)))
                 if ok { Haptics.success() } else { Haptics.failure() }
                 lastCommandAt = Date()
                 return ok
@@ -363,11 +384,25 @@ final class HubStore: ObservableObject {
         }
     }
 
-    func setPaused(_ paused: Bool, agent: Agent) async {
-        if await call({
-            try await api.apply(changes: ["Paused": .bool(paused)], agent: agent.id, game: agent.game, asDefault: false)
-        }) != nil {
-            say(paused ? "Pausiert - kommt in ein paar Sekunden an" : "Läuft weiter")
+    func setPaused(_ paused: Bool, agent: Agent) async { await setPaused(paused, agents: [agent]) }
+
+    func setPaused(_ paused: Bool, agents: [Agent]) async {
+        guard !agents.isEmpty else { return }
+        Haptics.tap()
+        var missed: [String] = []
+        for agent in agents {
+            let sent = await call({
+                try await api.apply(changes: ["Paused": .bool(paused)], agent: agent.id, game: agent.game, asDefault: false)
+            })
+            if sent == nil { missed.append(agent.account) }
+        }
+        if !missed.isEmpty {
+            say("Nicht angekommen bei " + missed.joined(separator: ", "))
+            Haptics.failure()
+        }
+        if missed.count < agents.count {
+            let who = agents.count == 1 ? agents[0].account : "\(agents.count - missed.count) Accounts"
+            if missed.isEmpty { say(paused ? "\(who): Pause kommt in ein paar Sekunden an" : "\(who): läuft weiter") }
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             await refresh()
         }

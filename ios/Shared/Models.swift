@@ -70,19 +70,25 @@ struct Agent: Identifiable, Hashable {
             ("cashPerSec", "Cash pro Sekunde", "Cash/s"), ("gemsPerMin", "Gems pro Minute", "Gems/min"),
             ("catches", "Fänge", "Catches"), ("casts", "Würfe", nil), ("catchesPerMin", "Fänge pro Minute", nil),
             ("rod", "Rute", "Next rod"), ("runtime", "Laufzeit", "Runtime"),
+            ("memMb", "Speicher vom Spiel (MB)", nil), ("luaMb", "Speicher vom Script (MB)", nil),
+            ("script", "Script-Version", nil),
         ]
         var out: [(String, String)] = []
-        var used = Set<String>(["paused", "fishing", "rarities", "ladder"])
+        // "activity" has its own strip (ActivityStrip)
+        var used = Set<String>(["paused", "fishing", "rarities", "ladder", "headless", "activity"])
         for (key, label, line) in known {
             used.insert(key)
             if let line = line, shown.contains(line), key != "rod" { continue }
             guard let v = metrics[key] else { continue }
-            if let n = v.double {
+            if key == "script", let s = v.string {
+                out.append((label, s))
+            } else if let n = v.double {
                 out.append((label, key == "runtime" ? Format.duration(n) : Format.number(n)))
             } else if let s = v.string, !s.isEmpty {
                 out.append((label, s))
             }
         }
+        if let b = metrics["headless"]?.bool { out.append(("Menü im Spiel", b ? "aus" : "an")) }
         for key in metrics.keys.sorted() where !used.contains(key) {
             if let n = metrics[key]?.double { out.append((key, Format.number(n))) }
             else if let s = metrics[key]?.string, !s.isEmpty { out.append((key, s)) }

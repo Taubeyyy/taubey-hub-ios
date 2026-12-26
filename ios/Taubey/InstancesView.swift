@@ -304,7 +304,7 @@ struct AgentRow: View {
                             .background(Theme.accentSoft).clipShape(Capsule())
                     }
                 }
-                Text(agent.online ? (agent.note.isEmpty ? "läuft" : Lingo.value(agent.note)) : "offline · vor \(Format.duration(Double(agent.age ?? 0)))")
+                Text(agent.online ? agent.doing : "offline · vor \(Format.duration(Double(agent.age ?? 0)))")
                     .font(.system(size: 13)).foregroundColor(Theme.muted).lineLimit(1)
                 if let w = watchdog {
                     // short: the whole reason is under Events
@@ -347,6 +347,9 @@ struct InstanceDetailView: View {
         ScrollView {
             VStack(spacing: 14) {
                 header.appear(0)
+                if agent.activity != nil {
+                    ActivityStrip(agent: agent).padding(14).cardSurface().appear(1)
+                }
                 actions.appear(1)
                 plotCard.appear(2)
                 stats.appear(3)
@@ -394,7 +397,7 @@ struct InstanceDetailView: View {
     private var plotCard: some View {
                 Card(title: "Stände & Jobs", icon: "square.grid.3x3") {
                     NavigationLink {
-                        PlotView(agent: agent)
+                        PlotView(start: agent)
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "person.3.fill")
@@ -435,7 +438,7 @@ struct InstanceDetailView: View {
     }
 
     private var status: String {
-        agent.online ? (agent.note.isEmpty ? "läuft" : Lingo.value(agent.note)) : "offline"
+        agent.doing
     }
 
     /// Who, what it is doing, and what it earns - the same shape as the
